@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+import { ApplicationStreamingStore } from "../stores";
 import { QuestHandler } from "./types";
 
 export const streamOnDesktopHandler: QuestHandler = {
@@ -11,36 +12,56 @@ export const streamOnDesktopHandler: QuestHandler = {
         return taskName === "STREAM_ON_DESKTOP";
     },
 
-    handle({ quest, questName, secondsNeeded, secondsDone, applicationId, applicationName, pid, configVersion, FluxDispatcher, completingQuest, fakeApplications, addFakeApplication, removeFakeApplication, onQuestComplete }) {
-        const fakeApp = {
+    handle({ quest, questName, secondsNeeded, secondsDone, applicationId, applicationName, pid, configVersion, FluxDispatcher, completingQuest, onQuestComplete }) {
+        const realFunc = ApplicationStreamingStore.getStreamerActiveStreamMetadata;
+
+        ApplicationStreamingStore.getStreamerActiveStreamMetadata = () => ({
             id: applicationId,
-            name: `FakeApp ${applicationName} (CompleteDiscordQuest)`,
-            pid: pid,
-            sourceName: null,
-        };
-        addFakeApplication(quest.id, fakeApp);
+            pid,
+            sourceName: null
+        });
 
-        const streamOnDesktop = event => {
-            if (event.questId !== quest.id) return;
-
-            const progress = configVersion === 1 ? event.userStatus.streamProgressSeconds : Math.floor(event.userStatus.progress.STREAM_ON_DESKTOP.value);
-            console.log(`Quest progress ${questName}: ${progress}/${secondsNeeded}`);
-
-            if (!completingQuest.get(quest.id) || progress >= secondsNeeded) {
-                console.log("Stopping completing quest:", questName);
-
-                removeFakeApplication(quest.id);
-                FluxDispatcher.unsubscribe("QUESTS_SEND_HEARTBEAT_SUCCESS", streamOnDesktop);
-
-                if (progress >= secondsNeeded) {
-                    console.log("Quest completed!");
-                    onQuestComplete();
-                } else {
-                    completingQuest.set(quest.id, false);
-                }
+        const unsubscribe = () => {
+            try {
+                FluxDispatcher.unsubscribe("QUESTS_SEND_HEARTBEAT_SUCCESS", onHeartbeat);
+            } catch {
+                
             }
         };
-        FluxDispatcher.subscribe("QUESTS_SEND_HEARTBEAT_SUCCESS", streamOnDesktop);
+
+        const cleanup = (completed: boolean) => {
+            ApplicationStreamingStore.getStreamerActiveStreamMetadata = realFunc;
+            unsubscribe();
+
+            if (completed) {
+                console.log("Quest completed!");
+                onQuestComplete();
+            } else {
+                completingQuest.set(quest.id, false);
+            }
+        };
+
+        const onHeartbeat = (event: any) => {
+            if (event.questId !== quest.id) return;
+
+            if (!completingQuest.get(quest.id)) {
+                console.log("Stopping completing quest:", questName);
+                cleanup(false);
+                return;
+            }
+
+            const progress = configVersion === 1
+                ? event.userStatus.streamProgressSeconds
+                : Math.floor(event.userStatus.progress.STREAM_ON_DESKTOP.value);
+
+            console.log(`Quest progress: ${progress}/${secondsNeeded}`);
+
+            if (progress >= secondsNeeded) {
+                cleanup(true);
+            }
+        };
+
+        FluxDispatcher.subscribe("QUESTS_SEND_HEARTBEAT_SUCCESS", onHeartbeat);
 
         console.log(`Spoofed your stream to ${applicationName}. Stream any window in vc for ${Math.ceil((secondsNeeded - secondsDone) / 60)} more minutes.`);
         console.log("Remember that you need at least 1 other person to be in the vc!");

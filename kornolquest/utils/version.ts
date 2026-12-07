@@ -7,9 +7,9 @@
 // The single source of truth for the KornolQuest version. Bump this when
 // releasing, regenerate update.json from the shipped files, and tag the
 // release with the same number.
-export const KORNOLQUEST_VERSION = "1.1.0";
+export const KORNOLQUEST_VERSION = "1.1.1";
 
-export const KORNOLQUEST_REPO = "Talya1412/completeDiscordQuest";
+export const KORNOLQUEST_REPO = "Talya1412/KornolQuest";
 export const KORNOLQUEST_PLUGIN_DIR = "kornolquest";
 
 export const UPDATE_MANIFEST_URL = `https://raw.githubusercontent.com/${KORNOLQUEST_REPO}/main/${KORNOLQUEST_PLUGIN_DIR}/update.json`;

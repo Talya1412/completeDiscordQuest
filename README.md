@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Talya1412/completeDiscordQuest/releases/latest"><img src="https://img.shields.io/github/v/release/Talya1412/completeDiscordQuest?label=KornolQuest" alt="Latest release"></a>
+  <a href="https://github.com/Talya1412/KornolQuest/releases/latest"><img src="https://img.shields.io/github/v/release/Talya1412/KornolQuest?label=KornolQuest" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0">
   <img src="https://img.shields.io/badge/clients-Vencord%20%7C%20Equicord%20%7C%20Vesktop%20%7C%20Web-5865F2" alt="Clients: Vencord, Equicord, Vesktop, Web">
   <img src="https://img.shields.io/badge/mobile-Revenge%20%7C%20Kettu-7289DA" alt="Mobile: Revenge, Kettu">
@@ -22,20 +22,20 @@
 Windows, PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/Talya1412/completeDiscordQuest/main/install/install.ps1 | iex
+irm https://raw.githubusercontent.com/Talya1412/KornolQuest/main/install/install.ps1 | iex
 ```
 
 macOS and Linux:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Talya1412/completeDiscordQuest/main/install/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Talya1412/KornolQuest/main/install/install.sh | bash
 ```
 
 The installer fetches the plugin, places it in your client's `src/userplugins/` folder, builds and injects. If you prefer to see what runs first, open [install/install.ps1](install/install.ps1) or [install/install.sh](install/install.sh) and run it locally.
 
 ### Option 2: manual
 
-1. Download `kornolquest.zip` from the [latest release](https://github.com/Talya1412/completeDiscordQuest/releases/latest).
+1. Download `kornolquest.zip` from the [latest release](https://github.com/Talya1412/KornolQuest/releases/latest).
 2. Unzip it into your client's `src/userplugins/` folder, so you end up with `src/userplugins/kornolquest/`.
 3. Build and inject: `pnpm build`, then `pnpm inject`.
 4. In Discord, open Settings, then Plugins, and enable **KornolQuest** and **ServerListAPI** (ServerListAPI ships with both Vencord and Equicord).
@@ -46,7 +46,7 @@ The installer fetches the plugin, places it in your client's `src/userplugins/` 
 On Android, open the plugin manager in **Revenge** or **Kettu** and add this URL:
 
 ```
-https://raw.githubusercontent.com/Talya1412/completeDiscordQuest/main/kornolquest-mobile/dist/
+https://raw.githubusercontent.com/Talya1412/KornolQuest/main/kornolquest-mobile/dist/
 ```
 
 The client fetches `manifest.json` and `index.js` from that address. Details and honest limitations are in [docs/MOBILE_REPORT.md](docs/MOBILE_REPORT.md).
@@ -106,7 +106,7 @@ To update manually, re-run the one command installer or replace the `kornolquest
 
 ## Troubleshooting
 
-Something not working? Turn on **Debug Mode** in the plugin settings (Developer section), reproduce the problem, then use **Copy debug info** and paste the result into a [bug report](https://github.com/Talya1412/completeDiscordQuest/issues/new/choose). It contains the plugin version, your client, native helper status, update status, quest counts and the last 50 log lines, which is usually enough to find the problem.
+Something not working? Turn on **Debug Mode** in the plugin settings (Developer section), reproduce the problem, then use **Copy debug info** and paste the result into a [bug report](https://github.com/Talya1412/KornolQuest/issues/new/choose). It contains the plugin version, your client, native helper status, update status, quest counts and the last 50 log lines, which is usually enough to find the problem.
 
 Background reading, in [docs/](docs/):
 

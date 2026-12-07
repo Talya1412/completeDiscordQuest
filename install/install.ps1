@@ -31,7 +31,7 @@ try {
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 } catch { }
 
-$Repo = "Talya1412/completeDiscordQuest"
+$Repo = "Talya1412/KornolQuest"
 $RepoUrl = "https://github.com/$Repo"
 $RepoGit = "https://github.com/$Repo.git"
 $AssetName = "kornolquest.zip"

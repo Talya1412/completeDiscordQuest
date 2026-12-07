@@ -18,7 +18,7 @@
 
 set -euo pipefail
 
-REPO="Talya1412/completeDiscordQuest"
+REPO="Talya1412/KornolQuest"
 REPO_URL="https://github.com/${REPO}"
 REPO_GIT="https://github.com/${REPO}.git"
 ASSET_NAME="kornolquest.zip"

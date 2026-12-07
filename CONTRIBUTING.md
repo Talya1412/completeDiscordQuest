@@ -27,7 +27,7 @@ You need git, Node.js 18 or newer, and pnpm (via Corepack is fine).
 2. Copy the plugin into the client:
 
    ```bash
-   cp -r /path/to/completeDiscordQuest/kornolquest src/userplugins/kornolquest
+   cp -r /path/to/KornolQuest/kornolquest src/userplugins/kornolquest
    ```
 
 3. Build and check:

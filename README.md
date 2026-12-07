@@ -116,6 +116,10 @@ Background reading, in [docs/](docs/):
 - [V1_1_REPORT.md](docs/V1_1_REPORT.md): auto update and debug mode design
 - [MOBILE_REPORT.md](docs/MOBILE_REPORT.md): the mobile port, its research and its limits
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, the portability rules and the pull request process.
+
 ## Credits and license
 
 KornolQuest is by **Talya**. It is a port of [Questify](https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/questify) by Etorix and contributors, from the [Equicord project](https://github.com/Equicord/Equicord). All original copyright headers are preserved in the source files. This repository is unofficial and is not affiliated with Equicord, Vencord or Discord.

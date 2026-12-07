@@ -34,8 +34,20 @@ export function processAutomaticQuests(quests: readonly Quest[]): void {
         !settings.allowChangingDangerousSettings ||
         (!autoEnroll && !autoComplete)
     ) {
+        QL.debug("AUTOMATION_SCAN_SKIPPED", {
+            questCount: quests.length,
+            automationActive,
+            startPending: automationStartTimeout !== null,
+            usedKonamiCode: settings.usedKonamiCode === true,
+            disableQuestsEverything: settings.disableQuestsEverything,
+            allowChangingDangerousSettings: settings.allowChangingDangerousSettings,
+            autoEnroll,
+            autoComplete,
+        });
         return;
     }
+
+    QL.debug("AUTOMATION_SCAN_STARTED", { questCount: quests.length, autoEnroll, autoComplete });
 
     void processQuests(quests, { autoComplete, source: "auto" }).catch(error => {
         QL.error("AUTOMATIC_QUEST_PROCESSING_FAILED", { error });

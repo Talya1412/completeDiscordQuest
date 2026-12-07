@@ -77,8 +77,8 @@ export async function complete(event: IpcMainInvokeEvent, appId: string, authCod
 // files written so far from those backups.
 // ---------------------------------------------------------------------------
 
-const UPDATE_MANIFEST_URL = "https://raw.githubusercontent.com/Talya1412/completeDiscordQuest/main/kornolquest/update.json";
-const UPDATE_FILE_BASE_URL = "https://raw.githubusercontent.com/Talya1412/completeDiscordQuest/main/kornolquest/";
+const UPDATE_MANIFEST_URL = "https://raw.githubusercontent.com/Talya1412/KornolQuest/main/kornolquest/update.json";
+const UPDATE_FILE_BASE_URL = "https://raw.githubusercontent.com/Talya1412/KornolQuest/main/kornolquest/";
 const updateTimeoutMs = 60_000;
 const maxUpdateFiles = 200;
 const maxUpdateFileBytes = 5 * 1024 * 1024;

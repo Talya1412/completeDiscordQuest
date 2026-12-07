@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.1.1",
   "files": [
     {
       "path": "components/pluginUpdatesSetting.tsx",
@@ -63,11 +63,11 @@
     },
     {
       "path": "native.ts",
-      "sha256": "0f26a7517540360f40c2ebe0eccba69eb863c31c79421608a779a1de72340b42"
+      "sha256": "9a95876961904ea9d3ec1e0571c5078ab22b6efc322d4709aeb9f591a692048a"
     },
     {
       "path": "README.md",
-      "sha256": "30e11adba1e3702aae489f7a7351436a472ee413df091036e4434751e2ccaaea"
+      "sha256": "ff1f49e0bfeb02c750b17227585804bbb4a83105e32dfb78b41ee201e16b61d3"
     },
     {
       "path": "settings.css",
@@ -175,7 +175,7 @@
     },
     {
       "path": "utils/version.ts",
-      "sha256": "698bebe7b6e4f17b6ba8c7966b9bce6985ad6fde63497bad88308fc179a12f94"
+      "sha256": "ba9a9970b60ffefe6de025ac882b6cdbb70329cb3bdf5ec92d5c5e31425b19ea"
     }
   ]
 }

@@ -33,6 +33,13 @@ pnpm buildWeb
 
 Repeat the first two inside an Equicord checkout. All must exit 0 with zero TypeScript errors before work is called done. If your environment has no live Discord client, runtime behaviour inside Discord cannot be verified; report exactly what you did verify instead of claiming runtime success.
 
+Repository checks from the repo root (also run in CI):
+
+```bash
+node tests/verify.mjs
+node --experimental-strip-types --test tests/semver.test.mjs
+```
+
 Mobile, inside `kornolquest-mobile/`:
 
 ```bash

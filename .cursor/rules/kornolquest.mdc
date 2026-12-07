@@ -1,0 +1,14 @@
+---
+description: KornolQuest project rules. Read AGENTS.md for the full version.
+alwaysApply: true
+---
+
+# KornolQuest rules
+
+- Desktop code in `kornolquest/` must build on Vencord and Equicord and the web build. No client specific API without a guarded fallback; native helper calls must degrade gracefully on web.
+- Never rename or remove a settings key, and never rename the plugin. The settings namespace is frozen as KornolQuest.
+- Mark portability workarounds with a `PORT:` comment explaining what they replace.
+- Keep GPL copyright headers unchanged and do not change the plugin author metadata.
+- No em dash or en dash characters anywhere.
+- After changing the desktop version in `kornolquest/utils/version.ts`, regenerate `kornolquest/update.json` with `node kornolquest/gen_update_manifest.mjs` and add a CHANGELOG.md entry.
+- Verify before claiming done: `pnpm exec tsc --noEmit` with zero errors in both clients, `node tests/verify.mjs` passing, and `npm run check` plus `npm run build` for mobile changes.

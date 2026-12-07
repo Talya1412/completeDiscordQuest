@@ -29,11 +29,11 @@
 import { debug, log, notify } from "./api";
 
 /** This build's version. Must match manifest.json and package.json. */
-export const PLUGIN_VERSION = "1.1.0";
+export const PLUGIN_VERSION = "1.1.1";
 export const PLUGIN_NAME = "KornolQuest Mobile";
 
 /** The manifest this plugin is installed from (the repo's built dist). */
-export const REMOTE_MANIFEST_URL = "https://raw.githubusercontent.com/Talya1412/completeDiscordQuest/main/kornolquest-mobile/dist/manifest.json";
+export const REMOTE_MANIFEST_URL = "https://raw.githubusercontent.com/Talya1412/KornolQuest/main/kornolquest-mobile/dist/manifest.json";
 
 export interface UpdateCheckResult {
     state: "up-to-date" | "update-available" | "error";

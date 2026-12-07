@@ -11,7 +11,7 @@ import { getQuestifySettings, useQuestifySettings } from "../settings/access";
 import { allQuestTaskTypes, type QuestCombinationKey } from "../settings/def";
 import { validateIgnoredQuests } from "../settings/ignoredQuests";
 import { useQuestCombinationSelectProps } from "./questCombinationSelect";
-import { SettingsCard, SettingsComboSelect, SettingsDescription, SettingsHeader, SettingsSubheader, SettingsTextInput } from "./shared";
+import { SettingsCard, SettingsComboSelect, SettingsDescription, SettingsHeader, SettingsSection, SettingsTextInput } from "./shared";
 
 const TERMS_DEBOUNCE_MS = 400;
 const TERMS_TOOLTIP_TEXT = "Separate terms with commas. Matching is case-insensitive."
@@ -108,61 +108,63 @@ export function QuestRelevancySetting(): JSX.Element {
     return (
         <SettingsCard>
             <SettingsHeader> Quest Relevancy </SettingsHeader>
-            <SettingsDescription> Filter which Quests are eligible for various Questify settings. Quests that are queued, auto-completing, completed, or have any user progress are exempt from these filters. </SettingsDescription>
-            <SettingsSubheader> Prevent Notifications </SettingsSubheader>
-            <SettingsComboSelect
-                label="Quests matching selected reward and task combinations will be ignored by Quest Button visibility, badge count, and new Quest alerts."
-                disabled={disabled}
-                maxOptionsVisible={7}
-                placeholder="Search reward and task combinations..."
-                {...preventNotificationComboProps}
-            />
-            <SettingsTextInput
-                className="margin-top-9"
-                label="Quests whose Quest name, game title, or publisher contains any of these terms will be ignored by Quest Button visibility, badge count, and new Quest alerts."
-                value={preventTermsInput}
-                disabled={disabled}
-                placeholder="Separate terms with commas. Matching is case-insensitive."
-                onChange={setPreventTermsInput}
-                onBlur={() => commitPreventNotificationTerms(preventTermsInput)}
-                onKeyDown={event => {
-                    if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-                        commitPreventNotificationTerms(preventTermsInput);
-                    }
-                }}
-                tooltip={{
-                    position: "top",
-                    wider: true,
-                    text: TERMS_TOOLTIP_TEXT
-                }}
-            />
-            <SettingsSubheader> Hide Quests </SettingsSubheader>
-            <SettingsComboSelect
-                label="Quests matching selected reward and task combinations will be hidden from the Quests page and ignored by all Questify settings, including alerts and auto-completion."
-                disabled={disabled}
-                maxOptionsVisible={7}
-                placeholder="Search reward and task combinations..."
-                {...hiddenQuestComboProps}
-            />
-            <SettingsTextInput
-                className="margin-top-9"
-                label="Quests whose Quest name, game title, or publisher contains any of these terms will be hidden from the Quests page and ignored by all Questify settings, including alerts and auto-completion."
-                value={hiddenTermsInput}
-                disabled={disabled}
-                placeholder="Separate terms with commas. Matching is case-insensitive."
-                onChange={setHiddenTermsInput}
-                onBlur={() => commitHiddenQuestTerms(hiddenTermsInput)}
-                onKeyDown={event => {
-                    if (event.key === "Enter" && !event.nativeEvent.isComposing) {
-                        commitHiddenQuestTerms(hiddenTermsInput);
-                    }
-                }}
-                tooltip={{
-                    position: "top",
-                    wider: true,
-                    text: TERMS_TOOLTIP_TEXT
-                }}
-            />
+            <SettingsDescription> Decide which quests Questify pays attention to. Queued, auto-completing, completed and in-progress quests are exempt from these filters. </SettingsDescription>
+            <SettingsSection title="Mute notifications" hint="Matching quests are ignored by the Quest Button, its badge count and new quest alerts. They stay visible on the Quests page.">
+                <SettingsComboSelect
+                    label="Muted reward and task combinations"
+                    disabled={disabled}
+                    maxOptionsVisible={7}
+                    placeholder="Search reward and task combinations..."
+                    {...preventNotificationComboProps}
+                />
+                <SettingsTextInput
+                    className="margin-top-9"
+                    label="Muted name terms"
+                    value={preventTermsInput}
+                    disabled={disabled}
+                    placeholder="Separate terms with commas. Matching is case-insensitive."
+                    onChange={setPreventTermsInput}
+                    onBlur={() => commitPreventNotificationTerms(preventTermsInput)}
+                    onKeyDown={event => {
+                        if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                            commitPreventNotificationTerms(preventTermsInput);
+                        }
+                    }}
+                    tooltip={{
+                        position: "top",
+                        wider: true,
+                        text: TERMS_TOOLTIP_TEXT
+                    }}
+                />
+            </SettingsSection>
+            <SettingsSection title="Hide quests" hint="Matching quests are hidden from the Quests page and ignored by every Questify feature, including alerts and auto-completion.">
+                <SettingsComboSelect
+                    label="Hidden reward and task combinations"
+                    disabled={disabled}
+                    maxOptionsVisible={7}
+                    placeholder="Search reward and task combinations..."
+                    {...hiddenQuestComboProps}
+                />
+                <SettingsTextInput
+                    className="margin-top-9"
+                    label="Hidden name terms"
+                    value={hiddenTermsInput}
+                    disabled={disabled}
+                    placeholder="Separate terms with commas. Matching is case-insensitive."
+                    onChange={setHiddenTermsInput}
+                    onBlur={() => commitHiddenQuestTerms(hiddenTermsInput)}
+                    onKeyDown={event => {
+                        if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+                            commitHiddenQuestTerms(hiddenTermsInput);
+                        }
+                    }}
+                    tooltip={{
+                        position: "top",
+                        wider: true,
+                        text: TERMS_TOOLTIP_TEXT
+                    }}
+                />
+            </SettingsSection>
         </SettingsCard>
     );
 }

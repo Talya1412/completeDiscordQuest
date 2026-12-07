@@ -19,7 +19,7 @@ import { defaultQuestTileClaimedColorSetting, defaultQuestTileExpiredColorSettin
 import { rerenderQuests } from "../settings/rerender";
 import { getQuestTileClasses, getQuestTileStyle } from "../utils/questTiles";
 import { q } from "../utils/ui";
-import { ManaButton, type ManaSelectOption, SettingsCard, SettingsColorPicker, SettingsDescription, SettingsHeader, SettingsRow, SettingsRowItem, SettingsSelect, SettingsSubheader } from "./shared";
+import { type ManaSelectOption, SettingsCard, SettingsColorPicker, SettingsDescription, SettingsHeader, SettingsRow, SettingsRowItem, SettingsSection, SettingsSelect, SettingsSwitch } from "./shared";
 
 const QuestTile = findComponentByCodeLazy(".rowIndex,trackGuildAndChannelMetadata") as React.ComponentType<{
     className?: string;
@@ -38,11 +38,6 @@ const gradientManaOptions: ManaSelectOption[] = gradientOptions.map(({ label, va
     label,
     value,
 }));
-
-const preloadManaOptions: ManaSelectOption[] = [
-    { id: "true", label: "Load All Quest Assets On Page Load", value: "true" },
-    { id: "false", label: "Load Quest Assets During Page Scroll", value: "false" },
-];
 
 type QuestTileColorKey =
     | "questTileUnclaimedColor"
@@ -189,10 +184,9 @@ export function QuestTilesSetting(): JSX.Element {
         getQuestifySettings().questTileGradient = value as QuestTileGradient;
     }
 
-    function updatePreload(value: string | string[] | null): void {
-        if (typeof value !== "string") return;
-
-        const preload = value === "true";
+    // V3 UI: questTilePreload is a boolean, so it is a switch now instead of
+    // a two-option select. Same key, same default, same rerender side effect.
+    function updatePreload(preload: boolean): void {
         getQuestifySettings().questTilePreload = preload;
         rerenderQuests();
     }
@@ -200,79 +194,62 @@ export function QuestTilesSetting(): JSX.Element {
     return (
         <SettingsCard>
             <SettingsHeader> Quest Tiles </SettingsHeader>
-            <SettingsDescription> Highlight Quests with optional theme colors for visibility. </SettingsDescription>
-            <SettingsSubheader> Tile Behavior </SettingsSubheader>
-            <SettingsRow className="quest-tile-behavior-row">
-                <SettingsRowItem className="quest-tile-gradient-row-item">
-                    <SettingsSelect
-                        label="Gradient Style:"
-                        options={gradientManaOptions}
-                        value={questTiles.questTileGradient}
-                        selectionMode="single"
-                        disabled={disabled}
-                        fullWidth={true}
-                        maxOptionsVisible={gradientManaOptions.length}
-                        onSelectionChange={updateGradient}
-                        tooltip={{
-                            position: "top",
-                            text: "Intense and Default use the selected tile color in the asset gradient."
-                                + "\n\nSubtle Black keeps a darker neutral gradient for contrast."
-                                + "\n\nNo Gradient removes the asset gradient, which can make some Quest artwork harder to read."
-                        }}
-                    />
-                </SettingsRowItem>
-                <SettingsRowItem className="quest-tile-preload-row-item">
-                    <SettingsSelect
-                        label="Asset Preload:"
-                        options={preloadManaOptions}
-                        value={String(questTiles.questTilePreload)}
-                        selectionMode="single"
-                        disabled={disabled}
-                        fullWidth={true}
-                        maxOptionsVisible={preloadManaOptions.length}
-                        onSelectionChange={updatePreload}
-                        tooltip={{
-                            position: "top",
-                            text: "Loading all assets when the Quests page opens reduces layout shifting while scrolling."
-                                + "\n\nLoading during page scroll is closer to Discord's default behavior and may use less work up front."
-                        }}
-                    />
-                </SettingsRowItem>
-            </SettingsRow>
-            <SettingsSubheader> Tile Colors </SettingsSubheader>
-            <SettingsRow className="quest-tile-color-row">
-                {colorOptions.map(({ key, label }) => {
-                    const setting = questTiles[key] as QuestTileColorSetting;
+            <SettingsDescription> Colour-code quests on the Quests page by their status. </SettingsDescription>
+            <SettingsSection title="Behaviour">
+                <SettingsSelect
+                    label="Gradient style"
+                    options={gradientManaOptions}
+                    value={questTiles.questTileGradient}
+                    selectionMode="single"
+                    disabled={disabled}
+                    fullWidth={true}
+                    maxOptionsVisible={gradientManaOptions.length}
+                    onSelectionChange={updateGradient}
+                    tooltip={{
+                        position: "top",
+                        text: "Intense and Default use the selected tile color in the asset gradient."
+                            + "\n\nSubtle Black keeps a darker neutral gradient for contrast."
+                            + "\n\nNo Gradient removes the asset gradient, which can make some Quest artwork harder to read."
+                    }}
+                />
+                <SettingsSwitch
+                    checked={questTiles.questTilePreload}
+                    disabled={disabled}
+                    label="Preload all quest assets"
+                    description="Loads every quest image when the Quests page opens, reducing layout shifting while scrolling. Off loads assets while scrolling, like stock Discord."
+                    onChange={updatePreload}
+                />
+            </SettingsSection>
+            <SettingsSection title="Tile colours" hint="Toggle a status off to keep Discord's default colour for it. The preview below follows the colour you edit.">
+                <SettingsRow className="quest-tile-color-row">
+                    {colorOptions.map(({ key, label }) => {
+                        const setting = questTiles[key] as QuestTileColorSetting;
 
-                    return (
-                        <SettingsRowItem key={key} className="quest-tile-color-row-item">
-                            <div
-                                onFocusCapture={() => setPreviewColorKey(key)}
-                                onPointerDownCapture={() => setPreviewColorKey(key)}
-                            >
-                                <SettingsColorPicker
-                                    label={`${label}:`}
-                                    className={["quest-tile-color-picker", setting.enabled ? "" : "disabled-color-picker"].filter(Boolean)}
-                                    color={setting.color}
-                                    disabled={disabled || !setting.enabled}
-                                    onChange={value => updateColorValue(key, setting, value)}
-                                    showEyeDropper={true}
-                                />
-                            </div>
-                            <div className={q("settings-button", "quest-tile-color-button")}>
-                                <ManaButton
-                                    text={setting.enabled ? "Disable" : "Enable"}
-                                    variant={setting.enabled ? "critical-secondary" : "primary"}
+                        return (
+                            <SettingsRowItem key={key} className="quest-tile-color-row-item">
+                                <SettingsSwitch
+                                    checked={setting.enabled}
                                     disabled={disabled}
-                                    fullWidth={true}
-                                    size="sm"
-                                    onClick={() => updateColorEnabled(key, setting, !setting.enabled)}
+                                    label={label}
+                                    onChange={checked => updateColorEnabled(key, setting, checked)}
                                 />
-                            </div>
-                        </SettingsRowItem>
-                    );
-                })}
-            </SettingsRow>
+                                <div
+                                    onFocusCapture={() => setPreviewColorKey(key)}
+                                    onPointerDownCapture={() => setPreviewColorKey(key)}
+                                >
+                                    <SettingsColorPicker
+                                        className={["quest-tile-color-picker", setting.enabled ? "" : "disabled-color-picker"].filter(Boolean)}
+                                        color={setting.color}
+                                        disabled={disabled || !setting.enabled}
+                                        onChange={value => updateColorValue(key, setting, value)}
+                                        showEyeDropper={true}
+                                    />
+                                </div>
+                            </SettingsRowItem>
+                        );
+                    })}
+                </SettingsRow>
+            </SettingsSection>
             {enabledOnStartup && <DummyQuestPreview
                 disabled={disabled}
                 dummyColor={previewColor}

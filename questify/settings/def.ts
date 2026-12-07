@@ -103,6 +103,11 @@ export function isEnrollmentCompatible(questType: QuestTaskType): boolean {
 export function isAutoCompleteCompatible(questType: QuestTaskType): boolean {
     const capability = getQuestCapability(questType);
 
+    // PORT: task types that require the native helper (Achievement in
+    // Activity) are only auto-completable when the helper actually exists,
+    // so on web clients, where there is no Electron main process, they are
+    // reported as incompatible and hidden from the auto-complete options
+    // instead of failing at run time.
     return isEnrollmentCompatible(questType) && capability?.autoComplete === true
         && (!capability.requiresNativeCompletion || typeof VencordNative?.pluginHelpers?.Questify?.complete === "function");
 }

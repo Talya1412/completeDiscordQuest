@@ -10,7 +10,7 @@ import { getQuestifySettings, useQuestifySettings } from "../settings/access";
 import { defaultQuestOrder, type QuestOrderStatus, type QuestSubsort } from "../settings/def";
 import { validateIgnoredQuests } from "../settings/ignoredQuests";
 import { rerenderQuests } from "../settings/rerender";
-import { type ManaSelectOption, SettingsCard, SettingsDescription, SettingsHeader, SettingsRow, SettingsRowItem, SettingsSelect, SettingsSubheader, SettingsSubtleSwitch } from "./shared";
+import { type ManaSelectOption, SettingsCard, SettingsDescription, SettingsHeader, SettingsRow, SettingsRowItem, SettingsSection, SettingsSelect, SettingsSwitch } from "./shared";
 
 const questStatusOptions = [
     { label: "Unclaimed", value: "UNCLAIMED" },
@@ -142,119 +142,111 @@ export function ReorderQuestsSetting(): JSX.Element {
     return (
         <SettingsCard>
             <SettingsHeader> Reorder Quests </SettingsHeader>
-            <SettingsDescription> Sort Quests by their status when the Questify sort option is selected on the Quests page. Hidden statuses are filtered out with any sort option. </SettingsDescription>
-            <SettingsSubheader> Status Order </SettingsSubheader>
-            <SettingsRow>
-                {questStatusOptions.map(({ label, value: status }) => (
-                    <SettingsRowItem key={status}>
+            <SettingsDescription> Control how quests are grouped and sorted when the Questify sort is selected on the Quests page. </SettingsDescription>
+            <SettingsSection title="Status order" hint="Pick a position for each status, or hide it entirely. Choosing an occupied position swaps the two statuses. Hidden statuses are filtered out under every sort option.">
+                <SettingsRow>
+                    {questStatusOptions.map(({ label, value: status }) => (
+                        <SettingsRowItem key={status}>
+                            <SettingsSelect
+                                label={label}
+                                options={questPositionManaOptions}
+                                value={reorderQuests.hiddenQuestStatuses.includes(status) ? "hidden" : String(questOrder.indexOf(status))}
+                                selectionMode="single"
+                                disabled={disabled}
+                                fullWidth={true}
+                                maxOptionsVisible={questPositionManaOptions.length}
+                                onSelectionChange={value => updateQuestOrder(status, value)}
+                            />
+                        </SettingsRowItem>
+                    ))}
+                </SettingsRow>
+            </SettingsSection>
+            <SettingsSection title="Order within each status">
+                <SettingsRow>
+                    <SettingsRowItem>
                         <SettingsSelect
-                            label={`${label}:`}
-                            options={questPositionManaOptions}
-                            value={reorderQuests.hiddenQuestStatuses.includes(status) ? "hidden" : String(questOrder.indexOf(status))}
+                            label="Unclaimed"
+                            options={unclaimedSubsortManaOptions}
+                            value={reorderQuests.unclaimedSubsort}
                             selectionMode="single"
                             disabled={disabled}
                             fullWidth={true}
-                            maxOptionsVisible={questPositionManaOptions.length}
-                            onSelectionChange={value => updateQuestOrder(status, value)}
+                            maxOptionsVisible={unclaimedSubsortManaOptions.length}
+                            onSelectionChange={value => updateSubsort("unclaimedSubsort", value)}
                             tooltip={{
                                 position: "top",
-                                text: "Selecting an occupied position swaps the two statuses. Hidden statuses are removed from the Quest lists."
+                                text: subsortTooltips.unclaimedSubsort
                             }}
                         />
                     </SettingsRowItem>
-                ))}
-            </SettingsRow>
-            <SettingsSubheader> Subsorts </SettingsSubheader>
-            <SettingsRow>
-                <SettingsRowItem>
-                    <SettingsSelect
-                        label="Unclaimed Subsort:"
-                        options={unclaimedSubsortManaOptions}
-                        value={reorderQuests.unclaimedSubsort}
-                        selectionMode="single"
-                        disabled={disabled}
-                        fullWidth={true}
-                        maxOptionsVisible={unclaimedSubsortManaOptions.length}
-                        onSelectionChange={value => updateSubsort("unclaimedSubsort", value)}
-                        tooltip={{
-                            position: "top",
-                            text: subsortTooltips.unclaimedSubsort
-                        }}
-                    />
-                </SettingsRowItem>
-                <SettingsRowItem>
-                    <SettingsSelect
-                        label="Claimed Subsort:"
-                        options={claimedSubsortManaOptions}
-                        value={reorderQuests.claimedSubsort}
-                        selectionMode="single"
-                        disabled={disabled}
-                        fullWidth={true}
-                        maxOptionsVisible={claimedSubsortManaOptions.length}
-                        onSelectionChange={value => updateSubsort("claimedSubsort", value)}
-                        tooltip={{
-                            position: "top",
-                            text: subsortTooltips.claimedSubsort
-                        }}
-                    />
-                </SettingsRowItem>
-            </SettingsRow>
-            <SettingsRow>
-                <SettingsRowItem>
-                    <SettingsSelect
-                        label="Ignored Subsort:"
-                        options={ignoredSubsortManaOptions}
-                        value={reorderQuests.ignoredSubsort}
-                        selectionMode="single"
-                        disabled={disabled}
-                        fullWidth={true}
-                        maxOptionsVisible={ignoredSubsortManaOptions.length}
-                        onSelectionChange={value => updateSubsort("ignoredSubsort", value)}
-                        tooltip={{
-                            position: "top",
-                            text: subsortTooltips.ignoredSubsort
-                        }}
-                    />
-                </SettingsRowItem>
-                <SettingsRowItem>
-                    <SettingsSelect
-                        label="Expired Subsort:"
-                        options={expiredSubsortManaOptions}
-                        value={reorderQuests.expiredSubsort}
-                        selectionMode="single"
-                        disabled={disabled}
-                        fullWidth={true}
-                        maxOptionsVisible={expiredSubsortManaOptions.length}
-                        onSelectionChange={value => updateSubsort("expiredSubsort", value)}
-                        tooltip={{
-                            position: "top",
-                            text: subsortTooltips.expiredSubsort
-                        }}
-                    />
-                </SettingsRowItem>
-            </SettingsRow>
-            <SettingsSubheader> Quest Page Memory </SettingsSubheader>
-            <SettingsSubtleSwitch
-                checked={reorderQuests.rememberQuestPageSort}
-                disabled={disabled}
-                label="Remember the selected Quest page sort:"
-                onChange={checked => updateRememberSetting("rememberQuestPageSort", checked)}
-                bottomSpacing="5"
-                tooltip={{
-                    position: "top",
-                    text: "When disabled, the Quests page opens with the Questify sort option each time."
-                }}
-            />
-            <SettingsSubtleSwitch
-                checked={reorderQuests.rememberQuestPageFilters}
-                disabled={disabled}
-                label="Remember the selected Quest page filters:"
-                onChange={checked => updateRememberSetting("rememberQuestPageFilters", checked)}
-                tooltip={{
-                    position: "top",
-                    text: "When disabled, the Quests page opens without task or reward filters each time."
-                }}
-            />
+                    <SettingsRowItem>
+                        <SettingsSelect
+                            label="Claimed"
+                            options={claimedSubsortManaOptions}
+                            value={reorderQuests.claimedSubsort}
+                            selectionMode="single"
+                            disabled={disabled}
+                            fullWidth={true}
+                            maxOptionsVisible={claimedSubsortManaOptions.length}
+                            onSelectionChange={value => updateSubsort("claimedSubsort", value)}
+                            tooltip={{
+                                position: "top",
+                                text: subsortTooltips.claimedSubsort
+                            }}
+                        />
+                    </SettingsRowItem>
+                </SettingsRow>
+                <SettingsRow>
+                    <SettingsRowItem>
+                        <SettingsSelect
+                            label="Ignored"
+                            options={ignoredSubsortManaOptions}
+                            value={reorderQuests.ignoredSubsort}
+                            selectionMode="single"
+                            disabled={disabled}
+                            fullWidth={true}
+                            maxOptionsVisible={ignoredSubsortManaOptions.length}
+                            onSelectionChange={value => updateSubsort("ignoredSubsort", value)}
+                            tooltip={{
+                                position: "top",
+                                text: subsortTooltips.ignoredSubsort
+                            }}
+                        />
+                    </SettingsRowItem>
+                    <SettingsRowItem>
+                        <SettingsSelect
+                            label="Expired"
+                            options={expiredSubsortManaOptions}
+                            value={reorderQuests.expiredSubsort}
+                            selectionMode="single"
+                            disabled={disabled}
+                            fullWidth={true}
+                            maxOptionsVisible={expiredSubsortManaOptions.length}
+                            onSelectionChange={value => updateSubsort("expiredSubsort", value)}
+                            tooltip={{
+                                position: "top",
+                                text: subsortTooltips.expiredSubsort
+                            }}
+                        />
+                    </SettingsRowItem>
+                </SettingsRow>
+            </SettingsSection>
+            <SettingsSection title="Quest page memory">
+                <SettingsSwitch
+                    checked={reorderQuests.rememberQuestPageSort}
+                    disabled={disabled}
+                    label="Remember the selected sort"
+                    description="Off makes the Quests page open with the Questify sort every time."
+                    onChange={checked => updateRememberSetting("rememberQuestPageSort", checked)}
+                />
+                <SettingsSwitch
+                    checked={reorderQuests.rememberQuestPageFilters}
+                    disabled={disabled}
+                    label="Remember the selected filters"
+                    description="Off makes the Quests page open without task or reward filters every time."
+                    onChange={checked => updateRememberSetting("rememberQuestPageFilters", checked)}
+                />
+            </SettingsSection>
         </SettingsCard>
     );
 }

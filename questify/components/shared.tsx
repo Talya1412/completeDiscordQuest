@@ -29,7 +29,7 @@ const searchComponentPriorities = new Map<ReactElement["type"], SettingsSearchPr
 // value on both clients.
 const settingsCardVariant = "primary" as ComponentProps<typeof Card>["variant"];
 
-export function SettingsCard({ children }: { children: ReactNode; }): JSX.Element {
+export function SettingsCard({ children, className }: { children: ReactNode; className?: string | string[]; }): JSX.Element {
     const query = useSettingsSearchQuery();
     const id = React.useId();
     const terms = React.useMemo(() => collectSettingsSearchTerms(children, searchComponentPriorities), [children]);
@@ -39,9 +39,70 @@ export function SettingsCard({ children }: { children: ReactNode; }): JSX.Elemen
     React.useEffect(() => registerSettingsSearchTerms(id, terms), [id, terms]);
 
     return (
-        <Card variant={settingsCardVariant} className={q("setting")} hidden={hidden} style={{ display: hidden ? "none" : undefined, order: query.trim() ? score ?? 0 : undefined }}>
+        <Card variant={settingsCardVariant} className={q("setting", className)} hidden={hidden} style={{ display: hidden ? "none" : undefined, order: query.trim() ? score ?? 0 : undefined }}>
             {children}
         </Card>
+    );
+}
+
+// V3 UI: one-line muted helper text shown under a section title or a control
+// label, replacing the long tooltip walls the settings used to rely on.
+export function SettingsHint({ children, className }: { children: ReactNode; className?: string | string[]; }): JSX.Element {
+    return (
+        <Paragraph className={q("setting-hint", className)}>
+            {children}
+        </Paragraph>
+    );
+}
+
+// V3 UI: a titled group of related controls inside a settings card. Every
+// card is built from these sections so titles, helper text and spacing stay
+// identical across the whole settings page.
+export function SettingsSection({ title, hint, children, className }: {
+    title: ReactNode;
+    hint?: ReactNode;
+    children: ReactNode;
+    className?: string | string[];
+}): JSX.Element {
+    return (
+        <section className={q("settings-section", className)}>
+            <SettingsSubheader className="settings-section-title">{title}</SettingsSubheader>
+            {hint != null && <SettingsHint>{hint}</SettingsHint>}
+            {children}
+        </section>
+    );
+}
+
+// V3 UI: the visually separated home for the dangerous auto-complete
+// options, rendered as the last section of the Quest Features card.
+export function SettingsDangerSection({ title, children }: {
+    title: ReactNode;
+    children: ReactNode;
+}): JSX.Element {
+    return (
+        <section className={q("settings-danger-zone")}>
+            <SettingsSubheader className="settings-danger-title">{title}</SettingsSubheader>
+            {children}
+        </section>
+    );
+}
+
+export interface SettingsStatusItem {
+    label: string;
+    tone?: "positive" | "danger" | "neutral";
+}
+
+// V3 UI: compact status summary rendered at the top of the settings page.
+// Purely presentational: callers pass already computed labels.
+export function SettingsStatusSummary({ items }: { items: readonly SettingsStatusItem[]; }): JSX.Element {
+    return (
+        <div className={q("settings-status-summary")} role="status">
+            {items.map((item, index) => (
+                <span key={index} className={q("settings-status-chip", item.tone ? `settings-status-chip-${item.tone}` : undefined)}>
+                    {item.label}
+                </span>
+            ))}
+        </div>
     );
 }
 
@@ -425,6 +486,34 @@ interface SettingsSwitchLayoutProps extends SwitchWithLabelProps {
 const SwitchWithLabel = findComponentByCodeLazy("switchIconsEnabled:", ".hasIcon?") as React.ComponentType<SwitchWithLabelProps>;
 
 export type SettingsSubtleSwitchProps = Omit<SettingsSwitchLayoutProps, "description">;
+
+// V3 UI: the standard settings row for boolean options. Unlike
+// SettingsSubtleSwitch it keeps the switch component's description, so each
+// boolean gets a label plus one short helper line instead of a tooltip wall.
+export type SettingsSwitchProps = SettingsSwitchLayoutProps;
+
+export function SettingsSwitch(props: SettingsSwitchProps): JSX.Element {
+    const switchElement = (
+        <div className={q(
+            "setting-switch",
+            props.topSpacing ? `margin-top-${props.topSpacing}` : undefined,
+            props.bottomSpacing ? `margin-bottom-${props.bottomSpacing}` : undefined,
+            withDimmedClass(props.className, !!props.disabled)
+        )}>
+            <SwitchWithLabel {...props} />
+        </div>
+    );
+
+    if (props.tooltip) {
+        return (
+            <SettingsTooltip text={props.tooltip.text} aria-label={props.tooltip.text} position={props.tooltip.position}>
+                {switchElement}
+            </SettingsTooltip>
+        );
+    }
+
+    return switchElement;
+}
 
 export function SettingsSubtleSwitch(props: SettingsSubtleSwitchProps): JSX.Element {
     const switchElement = (

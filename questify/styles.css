@@ -34,10 +34,14 @@
 
 /* Quest tile preview */
 
+/* V3 UI: frame the settings preview so it reads as a preview, not content. */
 .questify-dummy-quest-preview {
     cursor: default;
     margin-top: 12px;
     user-select: none;
+    border: 1px solid var(--border-normal);
+    border-radius: 8px;
+    padding: 8px;
 }
 
 .questify-dummy-quest {

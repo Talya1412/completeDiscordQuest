@@ -13,7 +13,7 @@ import type { JSX, MouseEvent } from "react";
 import { getQuestifySettings, useQuestifySettings } from "../settings/access";
 import { startAutoFetchingQuests } from "../settings/fetching";
 import { q } from "../utils/ui";
-import { ManaSelectFormattedOption, ManaSelectOption, SettingsCard, SettingsDescription, SettingsHeader, SettingsRow, SettingsRowItem, SettingsSelect, SettingsSlider, SettingsSubheader, SettingsSubtleSwitch } from "./shared";
+import { ManaSelectFormattedOption, ManaSelectOption, SettingsCard, SettingsDescription, SettingsHeader, SettingsRow, SettingsRowItem, SettingsSection, SettingsSelect, SettingsSlider, SettingsSwitch } from "./shared";
 
 const questFetchIntervalOptions = [
     { id: "30-minutes", label: "30 Minutes", value: String(30 * 60) },
@@ -207,142 +207,123 @@ export function QuestNotificationsSetting(): JSX.Element {
     return (
         <SettingsCard>
             <SettingsHeader> Quest Notifications </SettingsHeader>
-            <SettingsDescription>Configure Quest completed and new Quest detected notifications and alerts. </SettingsDescription>
-            <SettingsSubheader> Quest Completed </SettingsSubheader>
-            <SettingsSubtleSwitch
-                checked={questNotifications.notifyOnQuestComplete}
-                disabled={disabled}
-                label="Show a notification when a Quest is completed:"
-                onChange={checked => { getQuestifySettings().notifyOnQuestComplete = checked; }}
-                bottomSpacing="5"
-            />
-            <SettingsRow>
-                <SettingsRowItem className="sound-select-row-item">
-                    <QuestNotificationSoundSelect
-                        label="Play a sound when a Quest is completed:"
-                        disabled={disabled}
-                        options={soundOptions}
-                        value={questNotifications.questCompletedAlertSound}
-                        playingSound={playingSound}
-                        onPreview={sound => previewSound(sound, questNotifications.questCompletedAlertVolume)}
-                        onChange={value => { getQuestifySettings().questCompletedAlertSound = value; }}
-                    />
-                </SettingsRowItem>
-                <SettingsRowItem className="volume-slider-row-item">
-                    <SettingsSlider
-                        label="Volume:"
-                        className="inline-volume-slider"
-                        disabled={disabled}
-                        value={questNotifications.questCompletedAlertVolume}
-                        onChange={value => { getQuestifySettings().questCompletedAlertVolume = value; }}
-                    />
-                </SettingsRowItem>
-            </SettingsRow>
-            <SettingsSubheader> New Quests Detected </SettingsSubheader>
-            <SettingsSubtleSwitch
-                checked={questNotifications.notifyOnNewQuests}
-                disabled={disabled}
-                label="Show a notification when new Quests are detected:"
-                bottomSpacing="5"
-                onChange={checked => {
-                    getQuestifySettings().notifyOnNewQuests = checked;
-                    startAutoFetchingQuests(true);
-                }}
-            />
-            <SettingsRow>
-                <SettingsRowItem className="sound-select-row-item">
-                    <QuestNotificationSoundSelect
-                        label="Play a sound when new Quests are detected:"
-                        disabled={disabled}
-                        options={soundOptions}
-                        value={questNotifications.newQuestAlertSound}
-                        playingSound={playingSound}
-                        onPreview={sound => previewSound(sound, questNotifications.newQuestAlertVolume)}
-                        onChange={value => {
-                            getQuestifySettings().newQuestAlertSound = value;
-                            startAutoFetchingQuests(true);
-                        }}
-                    />
-                </SettingsRowItem>
-                <SettingsRowItem className="volume-slider-row-item">
-                    <SettingsSlider
-                        label="Volume:"
-                        className="inline-volume-slider"
-                        disabled={disabled}
-                        value={questNotifications.newQuestAlertVolume}
-                        onChange={value => { getQuestifySettings().newQuestAlertVolume = value; }}
-                    />
-                </SettingsRowItem>
-            </SettingsRow>
-            <SettingsSubtleSwitch
-                className="margin-top-14"
-                checked={questNotifications.notifyOnNewExcludedQuests}
-                disabled={disabled}
-                label="Show a notification when new excluded Quests are detected:"
-                bottomSpacing="5"
-                onChange={checked => {
-                    getQuestifySettings().notifyOnNewExcludedQuests = checked;
-                    startAutoFetchingQuests(true);
-                }}
-                tooltip={{
-                    position: "top",
-                    text: "Some Quests are excluded from your available Quests list due to region or platform restrictions."
-                        + "\n\nWhen enabled, Questify will fetch their Quest configs, apply your Quest Relevancy filters, print the resolved excluded Quest data to console, and show a separate notification for matching excluded Quests."
-                }}
-            />
-            <SettingsRow>
-                <SettingsRowItem className="sound-select-row-item">
-                    <QuestNotificationSoundSelect
-                        label="Play a sound when new excluded Quests are detected:"
-                        disabled={disabled}
-                        options={soundOptions}
-                        value={questNotifications.newExcludedQuestAlertSound}
-                        playingSound={playingSound}
-                        onPreview={sound => previewSound(sound, questNotifications.newExcludedQuestAlertVolume)}
-                        onChange={value => {
-                            getQuestifySettings().newExcludedQuestAlertSound = value;
-                            startAutoFetchingQuests(true);
-                        }}
-                        tooltip={{
-                            position: "top",
-                            text: "Some Quests are excluded from your available Quests list due to region or platform restrictions."
-                                + "\n\nWhen a sound is selected, Questify will fetch their Quest configs, apply your Quest Relevancy filters, print the resolved excluded Quest data to console, and play this sound for matching excluded Quests."
-                        }}
-                    />
-                </SettingsRowItem>
-                <SettingsRowItem className="volume-slider-row-item">
-                    <SettingsSlider
-                        label="Volume:"
-                        className="inline-volume-slider"
-                        disabled={disabled}
-                        value={questNotifications.newExcludedQuestAlertVolume}
-                        onChange={value => { getQuestifySettings().newExcludedQuestAlertVolume = value; }}
-                    />
-                </SettingsRowItem>
-            </SettingsRow>
-            <SettingsRow>
-                <SettingsRowItem>
-                    <SettingsSelect
-                        className="margin-top-12"
-                        label="Quest Fetch Interval:"
-                        options={questFetchIntervalOptions}
-                        value={questNotifications.questFetchInterval > 0 ? String(questNotifications.questFetchInterval) : null}
-                        selectionMode="single"
-                        disabled={disabled}
-                        clearable={true}
-                        fullWidth={true}
-                        placeholder="DISABLED"
-                        maxOptionsVisible={questFetchIntervalOptions.length}
-                        onSelectionChange={updateFetchInterval}
-                        tooltip={{
-                            position: "top",
-                            text: "Discord only fetches Quests on load and when you visit the Quests page."
-                                + "\n\nThis interval periodically fetches Quests for you while the client stays open, so Quest Button indicators and new Quest alerts can stay up to date throughout the day."
-                                + "\n\nThis only runs if enabled and if the Quest Button or Quest Notifications settings are configured in a way which makes fetching periodically meaningful."
-                        }}
-                    />
-                </SettingsRowItem>
-            </SettingsRow>
+            <SettingsDescription> Choose which Quest events notify you, and how they sound. </SettingsDescription>
+            <SettingsSection title="Quest completed">
+                <SettingsSwitch
+                    checked={questNotifications.notifyOnQuestComplete}
+                    disabled={disabled}
+                    label="Notify when a quest is completed"
+                    onChange={checked => { getQuestifySettings().notifyOnQuestComplete = checked; }}
+                />
+                <SettingsRow>
+                    <SettingsRowItem className="sound-select-row-item">
+                        <QuestNotificationSoundSelect
+                            label="Completion sound"
+                            disabled={disabled}
+                            options={soundOptions}
+                            value={questNotifications.questCompletedAlertSound}
+                            playingSound={playingSound}
+                            onPreview={sound => previewSound(sound, questNotifications.questCompletedAlertVolume)}
+                            onChange={value => { getQuestifySettings().questCompletedAlertSound = value; }}
+                        />
+                    </SettingsRowItem>
+                    <SettingsRowItem className="volume-slider-row-item">
+                        <SettingsSlider
+                            label="Volume"
+                            className="inline-volume-slider"
+                            disabled={disabled}
+                            value={questNotifications.questCompletedAlertVolume}
+                            onChange={value => { getQuestifySettings().questCompletedAlertVolume = value; }}
+                        />
+                    </SettingsRowItem>
+                </SettingsRow>
+            </SettingsSection>
+            <SettingsSection title="New quests detected">
+                <SettingsSwitch
+                    checked={questNotifications.notifyOnNewQuests}
+                    disabled={disabled}
+                    label="Notify when new quests are detected"
+                    onChange={checked => {
+                        getQuestifySettings().notifyOnNewQuests = checked;
+                        startAutoFetchingQuests(true);
+                    }}
+                />
+                <SettingsRow>
+                    <SettingsRowItem className="sound-select-row-item">
+                        <QuestNotificationSoundSelect
+                            label="New quest sound"
+                            disabled={disabled}
+                            options={soundOptions}
+                            value={questNotifications.newQuestAlertSound}
+                            playingSound={playingSound}
+                            onPreview={sound => previewSound(sound, questNotifications.newQuestAlertVolume)}
+                            onChange={value => {
+                                getQuestifySettings().newQuestAlertSound = value;
+                                startAutoFetchingQuests(true);
+                            }}
+                        />
+                    </SettingsRowItem>
+                    <SettingsRowItem className="volume-slider-row-item">
+                        <SettingsSlider
+                            label="Volume"
+                            className="inline-volume-slider"
+                            disabled={disabled}
+                            value={questNotifications.newQuestAlertVolume}
+                            onChange={value => { getQuestifySettings().newQuestAlertVolume = value; }}
+                        />
+                    </SettingsRowItem>
+                </SettingsRow>
+            </SettingsSection>
+            <SettingsSection title="Excluded quests detected" hint="Some quests are excluded from your list by region or platform restrictions. Matching excluded quests are also printed to the console.">
+                <SettingsSwitch
+                    checked={questNotifications.notifyOnNewExcludedQuests}
+                    disabled={disabled}
+                    label="Notify when new excluded quests are detected"
+                    onChange={checked => {
+                        getQuestifySettings().notifyOnNewExcludedQuests = checked;
+                        startAutoFetchingQuests(true);
+                    }}
+                />
+                <SettingsRow>
+                    <SettingsRowItem className="sound-select-row-item">
+                        <QuestNotificationSoundSelect
+                            label="Excluded quest sound"
+                            disabled={disabled}
+                            options={soundOptions}
+                            value={questNotifications.newExcludedQuestAlertSound}
+                            playingSound={playingSound}
+                            onPreview={sound => previewSound(sound, questNotifications.newExcludedQuestAlertVolume)}
+                            onChange={value => {
+                                getQuestifySettings().newExcludedQuestAlertSound = value;
+                                startAutoFetchingQuests(true);
+                            }}
+                        />
+                    </SettingsRowItem>
+                    <SettingsRowItem className="volume-slider-row-item">
+                        <SettingsSlider
+                            label="Volume"
+                            className="inline-volume-slider"
+                            disabled={disabled}
+                            value={questNotifications.newExcludedQuestAlertVolume}
+                            onChange={value => { getQuestifySettings().newExcludedQuestAlertVolume = value; }}
+                        />
+                    </SettingsRowItem>
+                </SettingsRow>
+            </SettingsSection>
+            <SettingsSection title="Quest updates" hint="Discord only fetches quests on load and on the Quests page. A fetch interval keeps the Quest Button and new quest alerts up to date while the client stays open.">
+                <SettingsSelect
+                    label="Quest fetch interval"
+                    options={questFetchIntervalOptions}
+                    value={questNotifications.questFetchInterval > 0 ? String(questNotifications.questFetchInterval) : null}
+                    selectionMode="single"
+                    disabled={disabled}
+                    clearable={true}
+                    fullWidth={true}
+                    placeholder="DISABLED"
+                    maxOptionsVisible={questFetchIntervalOptions.length}
+                    onSelectionChange={updateFetchInterval}
+                />
+            </SettingsSection>
         </SettingsCard>
     );
 }

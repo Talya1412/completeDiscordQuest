@@ -1,5 +1,9 @@
 /* Settings */
 
+/* V3 UI: one spacing scale for the whole settings page.
+   Card padding 16px, sections 20px apart, controls 10px apart,
+   section titles 15px semibold, helper text 13px muted. */
+
 .vc-plugins-settings:has(> .questify-settings-search) {
     reading-flow: flex-visual;
 }
@@ -15,9 +19,10 @@
 }
 
 .questify-setting {
-    border-radius: 3px;
+    border-radius: 8px;
     border-left: 3px solid var(--text-strong);
-    padding: 8px;
+    padding: 16px;
+    margin-bottom: 12px;
     user-select: text;
 }
 
@@ -38,31 +43,96 @@
 }
 
 .questify-setting-header {
-    font-size: 19px;
+    font-size: 20px;
     font-weight: 600;
-    margin-bottom: 10px;
+    margin-bottom: 4px;
 }
 
 .questify-setting-subheader {
-    font-size: 16px;
-    font-weight: 500;
-    margin: 15px 0 5px;
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0;
 }
 
 .questify-setting-paragraph {
     font-size: 14px;
     font-weight: 400;
-    margin: 5px 0;
-    line-height: normal;
+    margin: 4px 0;
+    line-height: 1.4;
 }
 
 .questify-setting-description {
-    margin-bottom: 15px;
-    line-height: normal;
+    font-size: 14px;
+    margin-bottom: 8px;
+    line-height: 1.4;
 }
 
 .questify-setting-description-multi-paragraph {
-    line-height: 0.2em;
+    line-height: normal;
+}
+
+/* V3 UI: sections, hints, status summary, danger zone */
+
+.questify-settings-section {
+    margin-top: 20px;
+}
+
+.questify-settings-section-title {
+    margin-bottom: 2px;
+}
+
+.questify-setting-hint {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.4;
+    margin: 0 0 10px;
+}
+
+.questify-settings-status-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 4px;
+}
+
+.questify-settings-status-chip {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background-color: var(--background-modifier-accent);
+    color: var(--text-normal);
+}
+
+.questify-settings-status-chip-positive {
+    background-color: color-mix(in srgb, var(--status-positive) 18%, transparent);
+}
+
+.questify-settings-status-chip-danger {
+    background-color: color-mix(in srgb, var(--status-danger) 18%, transparent);
+}
+
+.questify-settings-danger-zone {
+    margin-top: 24px;
+    padding: 14px 16px 16px;
+    border: 1px solid color-mix(in srgb, var(--status-danger) 45%, transparent);
+    border-left: 3px solid var(--status-danger);
+    border-radius: 8px;
+    background-color: color-mix(in srgb, var(--status-danger) 6%, transparent);
+}
+
+.questify-settings-danger-title {
+    color: var(--status-danger);
+    margin-bottom: 6px;
+}
+
+.questify-settings-danger-zone .questify-settings-section {
+    margin-top: 16px;
+}
+
+.questify-settings-danger-zone .questify-setting-hint {
+    margin-bottom: 12px;
 }
 
 [class*="clickTrapContainer"] > div > .questify-settings-tooltip {
@@ -75,11 +145,11 @@
 }
 
 .questify-setting-switch {
-    margin-bottom: 5px;
+    margin-bottom: 10px;
 }
 
 .questify-setting-switch [class*="container_"] [class*="labelContainer_"] label {
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 500;
 }
 
@@ -92,8 +162,8 @@
 .questify-notice-card {
     margin: 12px 0;
     padding: 12px;
-    border-radius: 4px;
-    line-height: 0.2em;
+    border-radius: 8px;
+    line-height: normal;
 }
 
 .questify-notice-card-red {
@@ -111,7 +181,7 @@
 }
 
 .questify-settings-button > button[data-mana-component="button"] {
-    border-radius: 3px;
+    border-radius: 6px;
 }
 
 .questify-settings-button > button[data-mana-component="button"] span {
@@ -121,7 +191,7 @@
 .questify-setting [data-floating-ui-focusable][class*="selectDropdown"],
 .questify-setting [data-mana-component="select-input-field"] > [class*="selectField"],
 .questify-setting [data-mana-component="select-input-field"] [class*="tagList"] > div {
-    border-radius: 3px;
+    border-radius: 6px;
 }
 
 .questify-inline-volume-slider {
@@ -301,7 +371,7 @@
 .questify-settings-row {
     margin-top: 4px;
     display: flex;
-    gap: 4px;
+    gap: 10px;
     align-items: flex-start;
 }
 
@@ -318,7 +388,7 @@
     margin: 4px 0 0;
     background-color: var(--input-background-default, var(--input-background));
     padding: 0 12px 0 4px;
-    border-radius: 3px;
+    border-radius: 6px;
     border: 1px solid var(--border-normal);
     min-height: 40px;
     box-sizing: border-box;
@@ -378,7 +448,7 @@
     width: 100%;
     height: 100%;
     min-height: 38px;
-    border-radius: 3px;
+    border-radius: 6px;
 }
 
 .questify-settings-color-picker.questify-disabled-color-picker {
@@ -412,5 +482,5 @@
     width: 100%;
     height: 100%;
     min-height: 38px;
-    border-radius: 3px;
+    border-radius: 6px;
 }

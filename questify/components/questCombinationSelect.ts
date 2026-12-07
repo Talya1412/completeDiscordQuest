@@ -227,6 +227,8 @@ export function useQuestCombinationSelectProps({
                 id: `${REWARD_PREFIX}${rewardType}`,
                 value: `${REWARD_PREFIX}${rewardType}`,
                 label: rewardLabel,
+                // V3 UI: explain what a group header selects.
+                description: "All task types with this reward",
                 primaryLabel: rewardLabel,
                 optionKind: "reward-header",
                 rewardType,
@@ -254,6 +256,8 @@ export function useQuestCombinationSelectProps({
                 id: `${TASK_PREFIX}${taskType}`,
                 value: `${TASK_PREFIX}${taskType}`,
                 label: taskLabel,
+                // V3 UI: explain what a group header selects.
+                description: "All reward types for this task",
                 primaryLabel: taskLabel,
                 optionKind: "task-header",
                 taskType,

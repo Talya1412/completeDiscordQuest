@@ -25,6 +25,10 @@ import { QL } from "./logging";
 import { isQuestHidden } from "./questState";
 import { QUEST_PAGE } from "./ui";
 
+// PORT: the native helper only exists in desktop (Electron) builds. On web
+// clients this is undefined; canOpenDevToolsWindow() feature-detects both
+// functions and openDevToolsWindow() returns false without it, so the
+// DevTools window feature simply stays off on web.
 const QuestifyNative = VencordNative?.pluginHelpers?.Questify as PluginNative<typeof import("../native")> | undefined;
 
 export function snakeToCamel(obj: any): any {

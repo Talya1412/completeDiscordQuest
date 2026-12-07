@@ -184,6 +184,11 @@ export function makeEnrollmentData(quest: Quest, analytics: QuestButtonAnalytics
     };
 }
 
+// PORT: the native helper only exists in desktop (Electron) builds. On web
+// clients this is undefined, and every use below is guarded:
+// runAchievementQuest returns false with an error log when
+// QuestifyNative?.complete is missing, so Achievement in Activity
+// auto-completion degrades to "feature off" instead of crashing.
 const QuestifyNative = VencordNative?.pluginHelpers?.Questify as PluginNative<typeof import("../native")> | undefined;
 
 const videoQuestLeeway = 24;

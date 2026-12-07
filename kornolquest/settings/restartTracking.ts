@@ -13,6 +13,10 @@ type RestartTrackingSettings = Pick<DefinedSettings<SettingsDefinition>, "def" |
 
 interface RestartPromptOptions {
     onDecline?: () => void;
+    // Optional replacement for the default prompt body, used by flows
+    // (like the self updater) that need to explain more than a plain
+    // settings change, for example that a rebuild is required first.
+    message?: string;
 }
 
 let restartDirty = false;
@@ -60,7 +64,7 @@ export function setRestartDirty(dirty: boolean): void {
     restartDirty = dirty;
 }
 
-export function promptToRestartIfDirty({ onDecline }: RestartPromptOptions = {}): boolean {
+export function promptToRestartIfDirty({ onDecline, message }: RestartPromptOptions = {}): boolean {
     if (!restartDirty) {
         return false;
     }
@@ -82,7 +86,7 @@ export function promptToRestartIfDirty({ onDecline }: RestartPromptOptions = {})
 
     Alerts.show({
         title: "Restart Required",
-        body: "A change you've made to KornolQuest's settings requires a restart.",
+        body: message ?? "A change you've made to KornolQuest's settings requires a restart.",
         confirmText: "Restart",
         cancelText: "Later",
         onConfirm: () => {

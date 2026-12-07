@@ -46,6 +46,7 @@ export function autoFetchCompatible(): boolean {
 
 export function startAutoFetchingQuests(force: boolean = false): void {
     if (!autoFetchCompatible()) {
+        QL.debug("AUTO_FETCH_NOT_COMPATIBLE", { force });
         stopAutoFetchingQuests();
 
         return;

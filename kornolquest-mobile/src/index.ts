@@ -21,12 +21,21 @@
 
 import { log, notify } from "./api";
 import { startEngine, stopEngine } from "./engine";
+import { getSettings } from "./settings";
+import { checkForUpdates } from "./updates";
 import SettingsPage from "./Settings";
 
 export default {
     onLoad: () => {
         try {
+            // Reading settings also syncs the logger's debug gate.
+            getSettings();
             startEngine();
+            // One silent update check per start (1.1.0): the result goes
+            // to the log (and the debug log in detail); the user is only
+            // toasted if a newer version exists, at most once per start.
+            // Updating itself is the client's job, via its plugin manager.
+            void checkForUpdates({ notifyOnUpdate: true });
             notify("KornolQuest Mobile is on. It will enroll and complete quests in the background.");
         } catch (error) {
             // A plugin must never take the host app down with it.

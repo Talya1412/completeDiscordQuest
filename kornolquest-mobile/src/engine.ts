@@ -28,7 +28,7 @@
 // (see quests.ts sendHeartbeat). Video and enrollment use the phone's
 // own identity, which Discord accepts.
 
-import { alert, getQuestStore, log, notify } from "./api";
+import { alert, debug, getQuestStore, log, notify } from "./api";
 import { claimQuest, enrollQuest, fetchQuests, isExpired, questProgress, reportVideoProgress, resolveExecutablePath, sendHeartbeat } from "./quests";
 import { getSettings, VIDEO_LEEWAY_SECONDS, videoPacing } from "./settings";
 import { Quest } from "./types";
@@ -53,6 +53,7 @@ interface RunningQuest {
 }
 
 let generation = 0;
+let lastKnownQuestCount = 0;
 let scanTimer: ReturnType<typeof setInterval> | null = null;
 let running: RunningQuest | null = null;
 let enrolling = false;
@@ -123,6 +124,7 @@ async function runVideoQuest(quest: Quest, taskType: string, target: number, gen
             continue;
         }
         const ok = await reportVideoProgress(quest.id, next);
+        debug(`video ${quest.id}: reported ${Math.floor(next)}s of ${target}s (credited was ${Math.floor(credited)}s), ok=${ok}`);
         if (!isActive(gen)) return false;
         if (!ok) return false;
         credited = next;
@@ -145,6 +147,7 @@ async function runHeartbeatQuest(quest: Quest, choice: Extract<TaskChoice, { kin
     while (isActive(gen)) {
         const sentAt = Date.now();
         const reply = await sendHeartbeat(quest.id, applicationId, executablePath, false, taskType);
+        debug(`heartbeat ${quest.id} (${taskType}): ok=${reply.ok}, HTTP ${reply.status}, progress=${reply.progressValue ?? "none"}, completed=${reply.completed}`);
         if (!isActive(gen)) return false;
         if (!reply.ok) {
             // The expected failure mode on a phone identity is a 401
@@ -197,9 +200,18 @@ async function scan(gen: number): Promise<void> {
         log.error("Quest fetch failed", error);
         return;
     }
+    lastKnownQuestCount = quests.length;
+    debug(`scan: ${quests.length} quests fetched; autoEnroll=${settings.autoEnroll}, autoComplete=${settings.autoComplete}, autoClaim=${settings.autoClaim}, speedMode=${settings.speedMode}, heartbeats=${settings.experimentalHeartbeats}`);
     if (!isActive(gen) || !quests.length) return;
 
     const now = Date.now();
+    // Per quest skip reasons, debug only: why each quest is left alone.
+    for (const quest of quests) {
+        if (isExpired(quest)) debug(`scan: skipping quest ${quest.id} (${quest.name}): expired at ${quest.expiresAt}`);
+        else if ((skipUntil.get(quest.id) ?? 0) > now) debug(`scan: skipping quest ${quest.id} (${quest.name}): in backoff for another ${Math.ceil(((skipUntil.get(quest.id) ?? 0) - now) / 1000)}s`);
+        else if (quest.userStatus?.claimedAt) debug(`scan: skipping quest ${quest.id} (${quest.name}): already completed and claimed`);
+        else if (!quest.userStatus?.enrolledAt && !quest.userStatus?.completedAt && chooseTask(quest) === null) debug(`scan: skipping quest ${quest.id} (${quest.name}): no phone-completable task`);
+    }
     const usable = quests
         .filter(q => !isExpired(q) && (skipUntil.get(q.id) ?? 0) <= now)
         .sort((a, b) => (a.expiresAt ? Date.parse(a.expiresAt) : Infinity) - (b.expiresAt ? Date.parse(b.expiresAt) : Infinity));
@@ -209,6 +221,7 @@ async function scan(gen: number): Promise<void> {
         for (const quest of usable) {
             if (quest.userStatus?.completedAt && !quest.userStatus.claimedAt) {
                 const ok = await claimQuest(quest.id);
+                debug(`scan: claim for quest ${quest.id} (${quest.name}) -> ok=${ok}`);
                 if (ok) notify(`Claimed the reward for "${quest.name}".`);
                 if (!isActive(gen)) return;
             }
@@ -223,15 +236,20 @@ async function scan(gen: number): Promise<void> {
         }
     }
 
-    if (running) return; // one quest at a time, like Venus
+    if (running) {
+        debug(`scan: quest ${running.questId} is already running; skipping enroll and run passes`);
+        return; // one quest at a time, like Venus
+    }
 
     // Enroll the soonest expiring eligible quest, one per scan.
     if (settings.autoEnroll && !enrolling) {
         const candidate = usable.find(q => !q.userStatus?.enrolledAt && !q.userStatus?.completedAt && chooseTask(q) !== null);
         if (candidate) {
+            debug(`scan: enrolling in quest ${candidate.id} (${candidate.name})`);
             enrolling = true;
             const ok = await enrollQuest(candidate.id);
             enrolling = false;
+            debug(`scan: enroll for quest ${candidate.id} -> ok=${ok}`);
             if (!isActive(gen)) return;
             if (ok) {
                 log.info(`Enrolled in quest ${candidate.id} (${candidate.name}).`);
@@ -240,16 +258,25 @@ async function scan(gen: number): Promise<void> {
                 const refreshed = quests.find(q => q.id === candidate.id);
                 if (refreshed) Object.assign(candidate, refreshed);
             } else {
+                debug(`scan: enroll for quest ${candidate.id} failed; backing off for ${OFFLINE_BACKOFF_MS / 60000} minutes`);
                 skipUntil.set(candidate.id, Date.now() + OFFLINE_BACKOFF_MS);
                 return;
             }
+        } else {
+            debug("scan: no unenrolled quest with a phone-completable task to enroll in");
         }
     }
 
     // Run the soonest expiring enrolled, unfinished quest.
-    if (!settings.autoComplete) return;
+    if (!settings.autoComplete) {
+        debug("scan: autoComplete is off; skipping the run pass");
+        return;
+    }
     const runnable = usable.find(q => q.userStatus?.enrolledAt && !q.userStatus.completedAt && chooseTask(q) !== null);
-    if (!runnable) return;
+    if (!runnable) {
+        debug("scan: no enrolled, unfinished quest with a phone-completable task to run");
+        return;
+    }
     const choice = chooseTask(runnable);
     if (!choice) return;
 
@@ -308,9 +335,15 @@ export function runScanNow(): void {
     void scan(generation);
 }
 
+/** Quest count from the most recent scan or listing, for the diagnostics section. */
+export function getTrackedQuestCount(): number {
+    return lastKnownQuestCount;
+}
+
 /** Snapshot of current quests for the settings page list. */
 export async function listQuestsForDisplay(): Promise<Array<{ name: string; detail: string }>> {
     const quests = await fetchQuests().catch(() => [] as Quest[]);
+    lastKnownQuestCount = quests.length;
     return quests.map(quest => {
         const status = quest.userStatus;
         let detail = "Not enrolled";

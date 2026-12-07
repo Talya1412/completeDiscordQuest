@@ -20,22 +20,88 @@ import { findByProps, findByStoreName } from "@vendetta/metro";
 import { showToast } from "@vendetta/ui/toasts";
 import { showConfirmationAlert } from "@vendetta/ui/alerts";
 
+// ---------------------------------------------------------------------------
+// Logging, with an in-memory ring buffer and a gated debug channel.
+//
+// Every log call (info / warn / error, and debug while debug mode is on) is
+// also formatted into a ring buffer holding the last 200 entries, which the
+// settings page diagnostics section renders and can copy out. The buffer
+// lives only in memory: it is a debugging aid, not a persistent log, and it
+// dies with the plugin.
+//
+// The debug gate is a plain module flag, NOT a settings import: settings.ts
+// imports this file, so this file must never import settings.ts (circular
+// import). settings.ts pushes the stored value in via setDebugEnabled()
+// every time settings are read or written.
+// ---------------------------------------------------------------------------
+
+const LOG_BUFFER_LIMIT = 200;
+const logBuffer: string[] = [];
+let debugEnabled = false;
+
+export function setDebugEnabled(enabled: boolean): void {
+    debugEnabled = !!enabled;
+}
+
+export function isDebugEnabled(): boolean {
+    return debugEnabled;
+}
+
+/** Snapshot of the ring buffer, oldest first. Returns a copy. */
+export function getLogBuffer(): string[] {
+    return [...logBuffer];
+}
+
+function formatArg(arg: any): string {
+    if (typeof arg === "string") return arg;
+    if (arg instanceof Error) return `${arg.name}: ${arg.message}`;
+    try {
+        const text = JSON.stringify(arg);
+        return text === undefined ? String(arg) : text;
+    } catch {
+        try { return String(arg); } catch { return "[unprintable]"; }
+    }
+}
+
+function pushToBuffer(level: string, args: any[]): void {
+    try {
+        const now = new Date();
+        const pad = (n: number) => String(n).padStart(2, "0");
+        const stamp = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+        logBuffer.push(`${stamp} ${level} ${args.map(formatArg).join(" ")}`);
+        while (logBuffer.length > LOG_BUFFER_LIMIT) logBuffer.shift();
+    } catch { /* the buffer must never break logging */ }
+}
+
 export const log = {
-    info: (...args: any[]) => { try { logger.log("[KornolQuest]", ...args); } catch { /* logging must never throw */ } },
-    warn: (...args: any[]) => { try { logger.warn("[KornolQuest]", ...args); } catch { /* see above */ } },
-    error: (...args: any[]) => { try { logger.error("[KornolQuest]", ...args); } catch { /* see above */ } },
+    info: (...args: any[]) => { pushToBuffer("INFO", args); try { logger.log("[KornolQuest]", ...args); } catch { /* logging must never throw */ } },
+    warn: (...args: any[]) => { pushToBuffer("WARN", args); try { logger.warn("[KornolQuest]", ...args); } catch { /* see above */ } },
+    error: (...args: any[]) => { pushToBuffer("ERROR", args); try { logger.error("[KornolQuest]", ...args); } catch { /* see above */ } },
 };
 
-function safeFind<T>(what: string, fn: () => T | undefined): T | null {
+/**
+ * Verbose debug logging, gated by the debugMode setting (synced through
+ * setDebugEnabled). A complete no-op while debug mode is off, so call
+ * sites can sprinkle debug() calls freely: engine scan decisions, per
+ * quest skip reasons, enroll and progress results, update check steps.
+ */
+export function debug(...args: any[]): void {
+    if (!debugEnabled) return;
+    pushToBuffer("DEBUG", args);
+    try { logger.log("[KornolQuest][debug]", ...args); } catch { /* see above */ }
+}
+
+function safeFind<T>(what: string, fn: () => T | undefined, quiet = false): T | null {
     try {
         const found = fn();
         if (found == null) {
-            log.warn(`${what} not found in this client build; dependent features disabled.`);
+            if (!quiet) log.warn(`${what} not found in this client build; dependent features disabled.`);
             return null;
         }
+        debug(`module found: ${what}`);
         return found;
     } catch (error) {
-        log.warn(`${what} lookup threw; dependent features disabled.`, error);
+        if (!quiet) log.warn(`${what} lookup threw; dependent features disabled.`, error);
         return null;
     }
 }
@@ -95,6 +161,39 @@ export function notify(message: string): void {
         log.warn("showToast failed", error);
     }
     log.info("notify:", message);
+}
+
+/**
+ * Clipboard, for the diagnostics copy button. React Native's Clipboard
+ * module (setString) is what Discord's app and the client mods expose;
+ * not every build surfaces it to plugins, so this is probed quietly and
+ * the settings page hides the copy button when it is unavailable.
+ */
+interface ClipboardShape { setString?: (text: string) => any }
+
+let clipboardModule: ClipboardShape | null | undefined;
+function getClipboard(): ClipboardShape | null {
+    if (clipboardModule === undefined) {
+        clipboardModule = safeFind<ClipboardShape>("Clipboard module (findByProps setString)", () => findByProps("setString"), true);
+    }
+    return clipboardModule ?? null;
+}
+
+export function isClipboardAvailable(): boolean {
+    const clipboard = getClipboard();
+    return !!clipboard && typeof clipboard.setString === "function";
+}
+
+export function copyToClipboard(text: string): boolean {
+    const clipboard = getClipboard();
+    if (!clipboard || typeof clipboard.setString !== "function") return false;
+    try {
+        clipboard.setString(text);
+        return true;
+    } catch (error) {
+        log.warn("Copying to the clipboard failed", error);
+        return false;
+    }
 }
 
 /** Big, hard-to-miss alert for important events (quest completed). Best effort. */

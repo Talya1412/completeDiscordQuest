@@ -15,8 +15,10 @@ import { React } from "@vendetta/metro/common";
 import { useProxy } from "@vendetta/storage";
 import { storage } from "@vendetta/plugin";
 import { Forms } from "@vendetta/ui/components";
+import { copyToClipboard, getLogBuffer, isClipboardAvailable, notify } from "./api";
 import { getSettings, updateSettings } from "./settings";
-import { listQuestsForDisplay, runScanNow } from "./engine";
+import { getTrackedQuestCount, listQuestsForDisplay, runScanNow } from "./engine";
+import { checkForUpdates, PLUGIN_NAME, PLUGIN_VERSION } from "./updates";
 import { SpeedMode } from "./types";
 
 // vendetta-types only declares a subset of the Forms surface; the real
@@ -64,10 +66,42 @@ export default function SettingsPage() {
     useProxy(storage);
     const settings = getSettings();
     const [quests, setQuests] = React.useState<Array<{ name: string; detail: string }> | null>(null);
+    const [updateStatus, setUpdateStatus] = React.useState<string | null>(null);
+    const [checkingUpdate, setCheckingUpdate] = React.useState(false);
+    // Bumped by "Refresh diagnostics" so the log buffer snapshot re-reads.
+    const [, setDiagTick] = React.useState(0);
 
     const loadQuests = () => {
         listQuestsForDisplay().then(setQuests).catch(() => setQuests([]));
     };
+
+    const runUpdateCheck = () => {
+        if (checkingUpdate) return;
+        setCheckingUpdate(true);
+        setUpdateStatus("Checking for updates...");
+        checkForUpdates()
+            .then(result => setUpdateStatus(result.message))
+            .catch(() => setUpdateStatus("Couldn't check for updates. Check your connection and try again."))
+            .finally(() => setCheckingUpdate(false));
+    };
+
+    const settingsSummary = [
+        `auto enroll ${settings.autoEnroll ? "on" : "off"}`,
+        `auto complete ${settings.autoComplete ? "on" : "off"}`,
+        `auto claim ${settings.autoClaim ? "on" : "off"}`,
+        `speed ${settings.speedMode}`,
+        `heartbeats ${settings.experimentalHeartbeats ? "on" : "off"}`,
+        `scan every ${settings.pollIntervalSeconds}s`,
+    ].join(", ");
+
+    const logLines = settings.debugMode ? getLogBuffer().slice(-50) : [];
+    const diagnosticsText = [
+        `${PLUGIN_NAME} v${PLUGIN_VERSION}`,
+        `Tracked quests (last scan): ${getTrackedQuestCount()}`,
+        `Settings: ${settingsSummary}`,
+        "",
+        ...logLines,
+    ].join("\n");
 
     return (
         <>
@@ -101,6 +135,49 @@ export default function SettingsPage() {
                 />
             </Section>
 
+            <Section title="Developer">
+                <SwitchRow
+                    label="Debug mode"
+                    subLabel="Verbose logging of engine decisions, quest skips, enroll and progress results, and update checks, plus a diagnostics section below. Logging only; quest behaviour does not change."
+                    settingKey="debugMode"
+                />
+            </Section>
+
+            <Section title="Updates">
+                {FormRow && (
+                    <FormRow
+                        label="Check for updates"
+                        subLabel={updateStatus ?? `You have v${PLUGIN_VERSION}. Tap to check GitHub for a newer build.`}
+                        onPress={runUpdateCheck}
+                    />
+                )}
+                {FormText && (
+                    <FormText>
+                        Updating itself is your client's job: if a newer version exists, re-add or refresh this plugin
+                        in your client's plugin manager and it will fetch the new build.
+                    </FormText>
+                )}
+            </Section>
+
+            {settings.debugMode && (
+                <Section title="Diagnostics">
+                    {FormText && <FormText>{`Version: ${PLUGIN_VERSION} (${PLUGIN_NAME})`}</FormText>}
+                    {FormText && <FormText>{`Tracked quests (last scan): ${getTrackedQuestCount()}`}</FormText>}
+                    {FormText && <FormText>{`Settings: ${settingsSummary}`}</FormText>}
+                    {FormRow && (
+                        <FormRow label="Refresh diagnostics" subLabel="Re-read the log buffer and counters." onPress={() => setDiagTick(tick => tick + 1)} />
+                    )}
+                    {isClipboardAvailable() && FormRow && (
+                        <FormRow
+                            label="Copy diagnostics"
+                            subLabel="Copies the version, counters and the log lines below to the clipboard."
+                            onPress={() => notify(copyToClipboard(diagnosticsText) ? "Diagnostics copied to the clipboard." : "Copying to the clipboard failed.")}
+                        />
+                    )}
+                    {FormText && <FormText>{logLines.length ? logLines.join("\n") : "No log lines yet. Run a scan to produce some."}</FormText>}
+                </Section>
+            )}
+
             <Section title="Quests">
                 {FormRow && (
                     <FormRow label="Run a scan now" subLabel="Fetch quests and continue automation immediately." onPress={() => runScanNow()} />
@@ -120,7 +197,7 @@ export default function SettingsPage() {
             <Section title="About">
                 {FormText && (
                     <FormText>
-                        KornolQuest Mobile by Talya (GPL-3.0-or-later).
+                        KornolQuest Mobile v{PLUGIN_VERSION} by Talya (GPL-3.0-or-later).
                         Stream quests are never automated: they need a real Go Live session. Automating quests can violate
                         Discord's Terms of Service, and Discord can pause quest access on accounts that complete quests
                         automatically. Use at your own risk.

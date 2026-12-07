@@ -1,0 +1,1 @@
+{"compilerOptions":{"esModuleInterop":true,"jsx":"react-native","module":"ESNext","moduleResolution":"node","outDir":"dist","skipLibCheck":true,"target":"ESNext"},"include":["src","node_modules/vendetta-types"]}

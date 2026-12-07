@@ -12,9 +12,13 @@ This version is a port of [Questify](https://github.com/Equicord/Equicord/tree/m
 - Equicord
 - Vesktop (covered by the Vencord build)
 
-Verified on 2026-12-07: the port passes a full TypeScript check and a standalone build in both Vencord and Equicord, with the plugin and its native helper present in the output bundles. Quest logic, settings and user interface behaviour are unchanged from upstream; every compatibility change is marked with a `PORT:` comment in the source. See [PORT_REPORT.md](PORT_REPORT.md) for the full dependency mapping and known limitations.
+Version 3, verified on 2026-12-08: the settings interface was redesigned to be cleaner and clearer (grouped sections, a status summary, consistent switches, dangerous options separated at the bottom), and the plugin passes a full TypeScript check plus standalone and web builds in both Vencord and Equicord, on Windows, macOS and Linux. On the web client every feature works except Achievement in Activity auto completion and the DevTools window, which need the desktop native helper and turn themselves off cleanly. Quest logic, settings and user interface behaviour are unchanged from upstream; every compatibility change is marked with a `PORT:` comment in the source. See [PORT_REPORT.md](PORT_REPORT.md) for the full dependency mapping and known limitations.
 
 Auto complete is opt in and off by default, behind a dangerous settings gate, because automating quests can violate Discord's Terms of Service. Use at your own risk.
+
+## Mobile version
+
+A separate mobile port lives in the [`questify-mobile/`](questify-mobile/) folder, built to the Vendetta plugin spec that Revenge, Kettu and Bunny load. It covers quest listing, auto enroll, video quest completion and claiming from a phone. Play and activity quest heartbeats from a phone are refused by Discord for most accounts (Discord only credits them from a desktop identity, which a plugin cannot impersonate), so that part is experimental and off by default. See [MOBILE_REPORT.md](MOBILE_REPORT.md) for the full research, the feature matrix and install instructions. The mobile build is type checked and built, but has not yet been run on a real device.
 
 ## Installation
 

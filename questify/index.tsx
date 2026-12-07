@@ -153,21 +153,21 @@ function wrapOrbsBalance(balance: String): JSX.Element {
     return (<span style={{ fontSize: "90%" }}>{balance}</span>);
 }
 
-// PORT: see the authors field below; this mirrors EquicordDevs.Etorix from
-// Equicord's "@utils/constants" ({ name: "Etorix", id: 94597845868355584n }).
-const Etorix: PluginAuthor = {
-    name: "Etorix",
-    id: 94597845868355584n
+// PORT: the plugin authors field lists Talya, author of the universal port
+// and the v3 settings redesign. The author object is inlined because
+// EquicordDevs only exists in Equicord's "@utils/constants". Upstream
+// authorship credit stays in the GPL copyright headers of every source file
+// and in PORT_REPORT.md, as the license requires.
+const Talya: PluginAuthor = {
+    name: "Talya",
+    id: 935942283214344302n
 };
 
 export default definePlugin({
     name: "Questify",
-    description: "Enhance specific Quest features, disable annoyances, or completely remove Quests.",
+    description: "Enhance Quest features, filter and automate Quests, disable annoyances, or completely remove Quests. Universal port for Vencord, Equicord and Vesktop.",
     tags: ["Appearance", "Customisation", "Privacy", "Utility"],
-    // PORT: EquicordDevs only exists in Equicord's "@utils/constants". The
-    // author object is inlined here with Etorix's real name and Discord ID
-    // (taken from Equicord's constants) so the credit survives on both clients.
-    authors: [Etorix],
+    authors: [Talya],
     // PORT: "AudioPlayerAPI" is an Equicord only plugin, so it cannot be a
     // hard dependency on Vencord; notification sounds use ./utils/audio
     // instead. "ServerListAPI" exists in both clients and stays.

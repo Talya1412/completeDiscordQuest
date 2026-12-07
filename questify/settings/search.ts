@@ -28,6 +28,10 @@ interface SearchableProps {
     label?: ReactNode;
     text?: ReactNode;
     description?: ReactNode;
+    // V3 UI: section wrappers carry their heading in a title prop and their
+    // helper text in a hint prop; index both so search keeps working.
+    title?: ReactNode;
+    hint?: ReactNode;
     tooltip?: { text?: ReactNode; };
     options?: readonly { label?: ReactNode; description?: ReactNode; }[];
 }
@@ -79,11 +83,13 @@ export function collectSettingsSearchTerms(
         return [];
     }
 
-    const { children, label, text, description, tooltip, options } = node.props;
+    const { children, label, text, description, title, hint, tooltip, options } = node.props;
     const childPriority = componentPriorities.get(node.type) ?? priority;
 
     return [
         ...collectSettingsSearchTerms(children, componentPriorities, childPriority),
+        ...collectSettingsSearchTerms(title, componentPriorities, SettingsSearchPriority.Subheading),
+        ...collectSettingsSearchTerms(hint, componentPriorities, SettingsSearchPriority.Description),
         ...collectSettingsSearchTerms(label, componentPriorities, SettingsSearchPriority.Label),
         ...collectSettingsSearchTerms(text, componentPriorities, SettingsSearchPriority.Label),
         ...collectSettingsSearchTerms(description, componentPriorities, SettingsSearchPriority.Text),

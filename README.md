@@ -1,53 +1,123 @@
-# CompleteDiscordQuest, replaced by KornolQuest
+<p align="center">
+  <img src="assets/banner.png" alt="KornolQuest banner" width="100%">
+</p>
 
-> The original CompleteDiscordQuest plugin in this repository no longer works. Discord changed its internals and the plugin was not updated, so quest completion broke. The working replacement lives in the [`questify/`](questify/) folder of this repository: a universal quest plugin named KornolQuest (in the [`kornolquest/`](kornolquest/) folder) that builds and runs on Vencord, Equicord and Vesktop.
+<h1 align="center">KornolQuest</h1>
 
-## KornolQuest
+<p align="center">
+  Discord Quests on autopilot: one plugin that auto enrolls and auto completes quests in the background, on every Vencord family client and on mobile.
+</p>
 
-KornolQuest enhances Discord Quests: it can auto enroll and auto complete quests, filter and sort the quest list, show reward claim deadlines, notify you about new and completed quests, and remove quest annoyances such as sponsored banners and promos, up to disabling Quests entirely.
+<p align="center">
+  <a href="https://github.com/Talya1412/completeDiscordQuest/releases/latest"><img src="https://img.shields.io/github/v/release/Talya1412/completeDiscordQuest?label=KornolQuest" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0">
+  <img src="https://img.shields.io/badge/clients-Vencord%20%7C%20Equicord%20%7C%20Vesktop%20%7C%20Web-5865F2" alt="Clients: Vencord, Equicord, Vesktop, Web">
+  <img src="https://img.shields.io/badge/mobile-Revenge%20%7C%20Kettu-7289DA" alt="Mobile: Revenge, Kettu">
+</p>
 
-KornolQuest is a port of [Questify](https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/questify) from the Equicord project, originally written by Etorix and contributors. The upstream version only runs inside Equicord because it uses Equicord only APIs. KornolQuest replaces those dependencies with equivalents that exist in every Vencord family client, so the same folder works as a userplugin on:
+## Quick install
 
-- Vencord
-- Equicord
-- Vesktop (covered by the Vencord build)
+### Option 1: one command installer
 
-KornolQuest version 1.0.0, the first release under this name (the earlier Questify named releases stay in the release history). Verified on 2026-12-08: the settings interface was redesigned to be cleaner and clearer (grouped sections, a status summary, consistent switches, dangerous options separated at the bottom), and the plugin passes a full TypeScript check plus standalone and web builds in both Vencord and Equicord, on Windows, macOS and Linux. On the web client every feature works except Achievement in Activity auto completion and the DevTools window, which need the desktop native helper and turn themselves off cleanly. Quest logic, settings and user interface behaviour are unchanged from upstream; every compatibility change is marked with a `PORT:` comment in the source. See [PORT_REPORT.md](PORT_REPORT.md) and [RENAME_REPORT.md](RENAME_REPORT.md) for the full dependency mapping and known limitations.
+Windows, PowerShell:
 
-Auto complete is opt in and off by default, behind a dangerous settings gate, because automating quests can violate Discord's Terms of Service. Use at your own risk.
+```powershell
+irm https://raw.githubusercontent.com/Talya1412/completeDiscordQuest/main/install/install.ps1 | iex
+```
 
-## Mobile version
+macOS and Linux:
 
-A separate mobile port lives in the [`kornolquest-mobile/`](kornolquest-mobile/) folder, built to the Vendetta plugin spec that Revenge, Kettu and Bunny load. It covers quest listing, auto enroll, video quest completion and claiming from a phone. Play and activity quest heartbeats from a phone are refused by Discord for most accounts (Discord only credits them from a desktop identity, which a plugin cannot impersonate), so that part is experimental and off by default. See [MOBILE_REPORT.md](MOBILE_REPORT.md) for the full research, the feature matrix and install instructions. The mobile build is type checked and built, but has not yet been run on a real device.
+```bash
+curl -fsSL https://raw.githubusercontent.com/Talya1412/completeDiscordQuest/main/install/install.sh | bash
+```
 
-## Installation
+The installer fetches the plugin, places it in your client's `src/userplugins/` folder, builds and injects. If you prefer to see what runs first, open [install/install.ps1](install/install.ps1) or [install/install.sh](install/install.sh) and run it locally.
 
-1. Install Vencord or Equicord from source, following that client's own guide.
-2. Copy the `kornolquest/` folder from this repository into the client's `src/userplugins/` folder.
-3. Build and inject the client (`pnpm build`, then `pnpm inject`).
-4. In Discord, open Settings, then Plugins, and enable KornolQuest. It also needs the ServerListAPI plugin, which ships with both clients.
+### Option 2: manual
+
+1. Download `kornolquest.zip` from the [latest release](https://github.com/Talya1412/completeDiscordQuest/releases/latest).
+2. Unzip it into your client's `src/userplugins/` folder, so you end up with `src/userplugins/kornolquest/`.
+3. Build and inject: `pnpm build`, then `pnpm inject`.
+4. In Discord, open Settings, then Plugins, and enable **KornolQuest** and **ServerListAPI** (ServerListAPI ships with both Vencord and Equicord).
 5. Configure KornolQuest in its plugin settings. Nothing is automated until you turn it on.
+
+### Option 3: mobile
+
+On Android, open the plugin manager in **Revenge** or **Kettu** and add this URL:
+
+```
+https://raw.githubusercontent.com/Talya1412/completeDiscordQuest/main/kornolquest-mobile/dist/
+```
+
+The client fetches `manifest.json` and `index.js` from that address. Details and honest limitations are in [docs/MOBILE_REPORT.md](docs/MOBILE_REPORT.md).
 
 ## Features
 
-- Auto enroll and auto complete for Watch Video, Watch Video on Mobile, Play Activity, Play on Desktop, Play on PlayStation, Play on Xbox, and Achievement in Activity quest types
-- Simultaneous or staggered sequential completion, with resume of interrupted auto completes
+**Automation**
+
+- Auto enroll and auto complete for Watch Video, Watch Video on Mobile, Play Activity, Play on Desktop, Play on PlayStation, Play on Xbox, and Achievement in Activity quests
+- Simultaneous or staggered sequential completion, with resume of interrupted runs
+- Manual pause whenever you want automation to hold off
 - Video options: complete quicker, prevent pausing, play mobile video quests on desktop
-- Filtering by reward type, task type, and name terms, plus a per quest ignore list
-- Sound notifications for completed, new, and newly excluded quests
-- Server list Quest button with badge and configurable click actions
-- Quest tile colours, sorting, and remembered filters
-- Annoyance removal: sponsored banner, promos and badges, or Quests disabled entirely
+
+**Filtering and sorting**
+
+- Filter by reward type, task type and name terms, with a per quest ignore list
+- Quest tile colours, several sort orders, remembered filters
 - Reward claim deadlines shown on quest cards
 
-KornolQuest has no captcha solving. The legacy plugin's captcha support is gone with the legacy plugin.
+**Notifications**
+
+- Sound and toast notifications for completed, new and newly excluded quests
+- Server list Quest button with badge and configurable click actions
+
+**Annoyance removal**
+
+- Hide the sponsored banner, promos and badges, or disable Quests entirely
+
+**Built in tooling**
+
+- Auto update: checks this repository on start and every 6 hours, can apply updates itself on source installs
+- Debug mode: verbose logs plus a one click Copy debug info block for bug reports
+
+> **Honest limits.** KornolQuest has no captcha solving. On mobile, play and activity quest heartbeats are experimental: Discord credits them from a desktop identity, so they are refused for most accounts and stay off by default. The mobile build is type checked and bundled but not yet tested on a real device.
+
+> **Caution.** Client mods and quest automation can violate Discord's Terms of Service. Auto complete is opt in and off by default, behind a dangerous settings gate. Use at your own risk.
+
+## Clients and platforms
+
+| Client | Windows | macOS | Linux | Notes |
+| --- | --- | --- | --- | --- |
+| Vencord | Yes | Yes | Yes | Full feature set |
+| Equicord | Yes | Yes | Yes | Full feature set |
+| Vesktop | Yes | Yes | Yes | Covered by the Vencord build |
+| Vencord web | Yes | Yes | Yes | Reduced: Achievement in Activity and the DevTools window need the desktop native helper and turn themselves off cleanly |
+| Revenge, Kettu (Android) | n/a | n/a | n/a | Separate mobile plugin, see Quick install option 3 |
+
+Verified with a full TypeScript check (0 errors) and standalone builds in both Vencord and Equicord, plus the Vencord web build. There is no supported route for the stock Discord mobile app or for iOS.
+
+## Updating
+
+KornolQuest checks for a newer version on this repository when it starts and every 6 hours after that. The Updates section in the plugin settings shows the current version, the last check result, and a Check for updates now button.
+
+On a source checkout install with a writable `src/userplugins/kornolquest/` folder, the plugin can apply an update itself: it downloads every file listed in `update.json`, verifies each one against its recorded sha256 hash before writing anything, keeps the previous files as `.bak` backups, and rolls back if anything fails. After applying, rebuild, reinject and restart the client, because userplugins are compiled into the client. On standalone and web installs there is no source folder to write to, so the plugin notifies you and links to the releases page instead.
+
+To update manually, re-run the one command installer or replace the `kornolquest/` folder with the newest release and rebuild.
+
+## Troubleshooting
+
+Something not working? Turn on **Debug Mode** in the plugin settings (Developer section), reproduce the problem, then use **Copy debug info** and paste the result into a [bug report](https://github.com/Talya1412/completeDiscordQuest/issues/new/choose). It contains the plugin version, your client, native helper status, update status, quest counts and the last 50 log lines, which is usually enough to find the problem.
+
+Background reading, in [docs/](docs/):
+
+- [PORT_REPORT.md](docs/PORT_REPORT.md): how the Equicord only dependencies were replaced so one folder runs everywhere
+- [V3_REPORT.md](docs/V3_REPORT.md): the settings interface redesign and the client and platform audit
+- [RENAME_REPORT.md](docs/RENAME_REPORT.md): the rename to KornolQuest and exactly which stored settings reset because of it
+- [V1_1_REPORT.md](docs/V1_1_REPORT.md): auto update and debug mode design
+- [MOBILE_REPORT.md](docs/MOBILE_REPORT.md): the mobile port, its research and its limits
 
 ## Credits and license
 
-KornolQuest is a port by Talya of Questify by Etorix and contributors, taken from the [Equicord project](https://github.com/Equicord/Equicord). All original copyright headers are preserved in the source files. This repository is an unofficial port and mirror, not affiliated with Equicord or Vencord.
+KornolQuest is by **Talya**. It is a port of [Questify](https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/questify) by Etorix and contributors, from the [Equicord project](https://github.com/Equicord/Equicord). All original copyright headers are preserved in the source files. This repository is unofficial and is not affiliated with Equicord, Vencord or Discord.
 
-Licensed under GPL-3.0-or-later, the same license as upstream. See [LICENSE](LICENSE).
-
-## Legacy
-
-The original CompleteDiscordQuest files are still in the repository root (index.tsx, settings.ts, stores.ts, and the components, handlers, types and utils folders). They are unmaintained and broken with current Discord; they are kept only for reference. Use `kornolquest/` instead.
+Licensed under GPL-3.0-or-later, the same license as upstream. See [LICENSE](LICENSE). Release history is in [CHANGELOG.md](CHANGELOG.md).

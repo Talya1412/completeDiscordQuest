@@ -308,10 +308,12 @@ function randomBetween(min: number, max: number): number {
 
 export function setVideoProgressStackTracePatchSucceeded(): void {
     videoProgressStackTracePatchSucceeded = true;
+    QL.debug("PATCH_VIDEO_PROGRESS_APPLIED");
 }
 
 export function setHeartbeatStackTracePatchSucceeded(): void {
     heartbeatStackTracePatchSucceeded = true;
+    QL.debug("PATCH_HEARTBEAT_APPLIED");
 }
 
 export function getStackTracePatchesSucceeded(): { videoProgress: boolean; heartbeat: boolean; } {
@@ -1560,14 +1562,17 @@ export function processQuestForAutoComplete(quest: Quest, options: AutoCompleteS
     const settings = getKornolQuestSettings();
 
     if (source === "auto" && (settings.usedKonamiCode !== true || !settings.allowChangingDangerousSettings || settings.autoCompleteQuestsUnpaused === false)) {
+        QL.debug("AUTO_COMPLETE_START_SKIPPED", { questId: quest.id, questName, reason: "automation_gate_closed" });
         return false;
     }
 
     if (!isAutoCompleteRuntimeReady(true)) {
+        QL.debug("AUTO_COMPLETE_START_SKIPPED", { questId: quest.id, questName, reason: "runtime_not_ready", patches: getStackTracePatchesSucceeded() });
         return false;
     }
 
     if (existingEntry) {
+        QL.debug("AUTO_COMPLETE_ALREADY_ACTIVE", { questId: quest.id, questName });
         return true;
     }
 
@@ -1667,6 +1672,27 @@ function getQuestProcessingAction(quest: Quest, { autoComplete, source = "manual
     return { enroll, complete };
 }
 
+// Debug mode only: mirrors the gates in getQuestProcessingAction to give a
+// human readable reason when a quest is skipped by a scan. Never used for
+// behaviour, only for QL.debug output.
+function getQuestProcessingSkipReason(quest: Quest, { autoComplete, source = "manual" }: ProcessQuestsOptions): string {
+    const settings = getKornolQuestSettings();
+    const ignoredQuestIds = getIgnoredQuestIDs();
+
+    if (settings.disableQuestsEverything) return "quests_disabled";
+    if (quest.userStatus?.completedAt) return "already_completed";
+    if (isQuestHidden(quest, ignoredQuestIds)) return "hidden_or_ignored";
+    if (getQuestStatus(quest, ignoredQuestIds) !== QuestStatus.Unclaimed) return "not_unclaimed";
+    if (new Date(quest.config.startsAt).getTime() > Date.now()) return "not_started";
+    if (!quest.userStatus?.enrolledAt && !isQuestEnrollmentCompatible(quest)) return "enrollment_incompatible";
+    if (source === "auto" && settings.usedKonamiCode !== true) return "automation_not_unlocked";
+    if (source === "auto" && !settings.allowChangingDangerousSettings) return "dangerous_settings_locked";
+    if (autoComplete && !canAutoCompleteQuest(quest)) return "auto_complete_incompatible";
+    if (quest.userStatus?.enrolledAt && !autoComplete) return "already_enrolled";
+
+    return "no_action_available";
+}
+
 export function processQuests(quests: readonly Quest[], options: ProcessQuestsOptions): Promise<number> {
     const userId = getCurrentUserId();
     const { source = "manual", autoComplete } = options;
@@ -1716,6 +1742,12 @@ export function processQuests(quests: readonly Quest[], options: ProcessQuestsOp
                 .map(refreshQuest)
                 .filter(quest => {
                     const action = getQuestProcessingAction(quest, options);
+
+                    if (action.enroll || action.complete) {
+                        QL.debug("QUEST_SCAN_DECISION", { ...context, questId: quest.id, enroll: action.enroll, complete: action.complete });
+                    } else {
+                        QL.debug("QUEST_SCAN_SKIP", { ...context, questId: quest.id, reason: getQuestProcessingSkipReason(quest, options) });
+                    }
 
                     return action.enroll || action.complete;
                 })
@@ -1880,6 +1912,8 @@ export function stopQuestAutoComplete(questOrId: Quest | string, options: AutoCo
     }
 
     if (!entry) {
+        QL.debug("AUTO_COMPLETE_STOP_NO_ENTRY", { questId, manual, preserveResume });
+
         if (userId) {
             updateResumeState(resumeQuestIds, userId, automaticQuestIds);
         }

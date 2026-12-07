@@ -147,6 +147,8 @@ function notifyNewQuests(quests: Quest[], excluded: boolean): void {
 }
 
 export async function fetchAndAlertQuests(source: string): Promise<Quest[] | null> {
+    QL.debug("FETCH_QUESTS_STARTED", { source });
+
     const settings = getKornolQuestSettings();
     const alertSound = settings.newQuestAlertSound;
     const alertVolume = settings.newQuestAlertVolume;
@@ -171,6 +173,14 @@ export async function fetchAndAlertQuests(source: string): Promise<Quest[] | nul
             .map(quest => quest.id)
             .filter(questId => !currentExcludedQuestIds.has(questId))
         : [];
+
+    QL.debug("FETCH_QUESTS_RESULT", {
+        source,
+        previousQuestCount: currentQuests.length,
+        questCount: nextQuests.length,
+        newQuestCount: newQuests.length,
+        newExcludedQuestCount: newExcludedQuestIds.length,
+    });
 
     if (newQuests.length === 0 && newExcludedQuestIds.length === 0) {
         return nextQuests;

@@ -1,0 +1,181 @@
+{
+  "version": "1.1.0",
+  "files": [
+    {
+      "path": "components/pluginUpdatesSetting.tsx",
+      "sha256": "0fd6b24fef55571f3edb1475843be232b1befb7c6b1aaf60694724c09c7cb241"
+    },
+    {
+      "path": "components/questButton.tsx",
+      "sha256": "4a9ebae0dc65170b1314d88fba10b9403708da11a73da2311764c3b85fe38db8"
+    },
+    {
+      "path": "components/questButtonSettings.tsx",
+      "sha256": "8bb22ad4b588ef20c01052916bc68f3516c6398608e2dcbabb4660fa2132d409"
+    },
+    {
+      "path": "components/questCombinationSelect.ts",
+      "sha256": "bdd427f8b031f3f3d95350b1d603af9f92fd20607767795977963ea51e580873"
+    },
+    {
+      "path": "components/questFeaturesSetting.tsx",
+      "sha256": "ad2d05e97cc7334faf40085bbf41afc4513755df4e024965d07c97e7def44d16"
+    },
+    {
+      "path": "components/questNotificationsSetting.tsx",
+      "sha256": "c3bd226e5f2dc7d3f33479d09c146ebac49269a1f92e76a227bf05bbac21310b"
+    },
+    {
+      "path": "components/questRelevancySetting.tsx",
+      "sha256": "2a7ce6aab66d98b75bd3d326aab9c26560ab239b086bcde7601d37e476940cc4"
+    },
+    {
+      "path": "components/questTileContextMenu.tsx",
+      "sha256": "5d897c16d69646587e19e979951c9c87570939db3f531648585b0e1028857b37"
+    },
+    {
+      "path": "components/questTilesSetting.tsx",
+      "sha256": "d2c3bbe68c4d01506e1050cf6c7fd5be595c91ece8a0d122f8553c8745eafafc"
+    },
+    {
+      "path": "components/reorderQuestsSetting.tsx",
+      "sha256": "bff75f694a361754e3b7a4dd1e9e023f3fd5a05e51d6069d333717728f361397"
+    },
+    {
+      "path": "components/serverListItem.tsx",
+      "sha256": "47158e348bd0823f075ecd46fbf0581a6358347ac4e2862d3e116379f53e09ac"
+    },
+    {
+      "path": "components/settingsModal.tsx",
+      "sha256": "5aacd3f604b1f092af8ffac75b60bea47c50f500a887a59c161735a8c5b30d31"
+    },
+    {
+      "path": "components/settingsSearch.tsx",
+      "sha256": "d37d1e60d83e2a0070a48ecdf2a7249a0ff65919c5d5b2970f8b0cf614eb0349"
+    },
+    {
+      "path": "components/shared.tsx",
+      "sha256": "b0232ecf7ce0b372d8477f3db01a316ba88ef8d017b1f081afc1c509c334b474"
+    },
+    {
+      "path": "index.tsx",
+      "sha256": "2ab8ac418d19e2f7d174f2549b38890d47c5074e684403d96cb98f26c1d0af24"
+    },
+    {
+      "path": "native.ts",
+      "sha256": "0f26a7517540360f40c2ebe0eccba69eb863c31c79421608a779a1de72340b42"
+    },
+    {
+      "path": "README.md",
+      "sha256": "30e11adba1e3702aae489f7a7351436a472ee413df091036e4434751e2ccaaea"
+    },
+    {
+      "path": "settings.css",
+      "sha256": "23d56e4cad85d95b9f0288e9088ee850cc93be448934462ebe9e8ea4858150b7"
+    },
+    {
+      "path": "settings/access.ts",
+      "sha256": "f0dbb4895373e824f8b09e6908740414d5d9cb08fa04d96d7b2747cb59d93621"
+    },
+    {
+      "path": "settings/automation.ts",
+      "sha256": "3af14037c69242523664407de07076d197cb5f31e0de4627481d0956710ed685"
+    },
+    {
+      "path": "settings/dangerous.ts",
+      "sha256": "340ea5561b2012ed534819473e4bcde4d90aef0a04beb894d59fb0c89d68d589"
+    },
+    {
+      "path": "settings/def.ts",
+      "sha256": "e1d9f116cfa36f720b0a4851bfe30f5a998aa661cc71ea93f381647ea268e847"
+    },
+    {
+      "path": "settings/fetching.ts",
+      "sha256": "3cad080a5e60f108320017434547127ed59721ec41e02a8b5bcc13c009031915"
+    },
+    {
+      "path": "settings/ignoredQuests.ts",
+      "sha256": "d24a058d6f6d71f2b0172245c2a153f122ed9073e24f154cf64a4871785b513e"
+    },
+    {
+      "path": "settings/notices.tsx",
+      "sha256": "79c0d8072755ddf5282d9fa2219ccfc34a0c8d833be88c98976e4b36f9462e5d"
+    },
+    {
+      "path": "settings/rerender.ts",
+      "sha256": "f467a76405836e739d99c8a657af878889fd1ab76ea0c039df67e59be4c2ec4e"
+    },
+    {
+      "path": "settings/restartTracking.ts",
+      "sha256": "4d82db6c373881882ac887a010e01ba5469669d54e140166279dd6351b066b1c"
+    },
+    {
+      "path": "settings/search.ts",
+      "sha256": "7ef912035f06755db666723af6f66081625a5b468cdd6041e2889e35d2b6c502"
+    },
+    {
+      "path": "settings/store.ts",
+      "sha256": "b0cb7356b355a566bae1b23f8089960b5add8421c0a5377d7f5b8e2bbfb4a27a"
+    },
+    {
+      "path": "state.ts",
+      "sha256": "b3654327d07699bbbd1b5a4219101f21e8e7756e7c4e3fd6bb413f132af14c9f"
+    },
+    {
+      "path": "styles.css",
+      "sha256": "6c90f740e20caa88d400699a30851566798ba3faf6da0e24add51bab2e35fd4a"
+    },
+    {
+      "path": "types/quest.ts",
+      "sha256": "8042374873e8573acf9bc1eca3f1f07a58b7efece09d53d7e4e48acb9038f8a8"
+    },
+    {
+      "path": "utils/audio.ts",
+      "sha256": "c60776e345a1c517ed9dc7b9ae5184bab9df83fa0da3d56328972cefa3134993"
+    },
+    {
+      "path": "utils/completion.ts",
+      "sha256": "09e61a3b7e900def20bea20b88325727b5b6cd613d6acc43376986d47186cc64"
+    },
+    {
+      "path": "utils/diagnostics.ts",
+      "sha256": "36b8b96866b954d4f8f67324e795c418c12451ab2478f71f0b24e8951f479a8c"
+    },
+    {
+      "path": "utils/fetching.ts",
+      "sha256": "c6bf1eb23ade347f43e57c47d8c3faf02140288cbfed86e5702c14fd338ffe65"
+    },
+    {
+      "path": "utils/filtering.ts",
+      "sha256": "85ed676e109d4a76f40c12fc07df3928a0b23c4e11643948671ad01fe3471e7c"
+    },
+    {
+      "path": "utils/logging.ts",
+      "sha256": "4a72bfee04fb20cc38dfe6281b1b3c871ccad3fc5b9ee50a9dd47ed4c9e5c783"
+    },
+    {
+      "path": "utils/questState.ts",
+      "sha256": "4089c17bd76fe4f61a1e1a57abb8722814eef6fa72dac9c56b4c9bdffdcbb8cb"
+    },
+    {
+      "path": "utils/questStore.ts",
+      "sha256": "19d8c7faddc70fc16cbfaa606f4d297b42821adb22489d109f001a45213b726c"
+    },
+    {
+      "path": "utils/questTiles.ts",
+      "sha256": "b2cf385624c44f6c013ee0d43fbd94adc8c1a7c9d57d37327b2283f091ac7b6c"
+    },
+    {
+      "path": "utils/ui.ts",
+      "sha256": "3773b25d981bc841cf903082618ab637e6499f3e0e619d3a89cda85292ad6458"
+    },
+    {
+      "path": "utils/updater.ts",
+      "sha256": "b1a6cfe78c0433e7c50851170c098e7109ed39c50698943646b9d7efce9c0a3e"
+    },
+    {
+      "path": "utils/version.ts",
+      "sha256": "698bebe7b6e4f17b6ba8c7966b9bce6985ad6fde63497bad88308fc179a12f94"
+    }
+  ]
+}

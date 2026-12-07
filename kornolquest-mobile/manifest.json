@@ -1,0 +1,16 @@
+{
+    "authors": [
+        {
+            "id": "935942283214344302",
+            "name": "Talya"
+        }
+    ],
+    "description": "Auto enroll and auto complete Discord Quests from your phone. Mobile port of Questify for Kettu / Bunny / Revenge and other Vendetta-lineage clients.",
+    "license": "GPL-3.0-or-later",
+    "main": "src/index.ts",
+    "name": "KornolQuest Mobile",
+    "vendetta": {
+        "icon": "ic_badge_staff"
+    },
+    "version": "1.0.0"
+}

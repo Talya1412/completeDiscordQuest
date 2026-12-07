@@ -156,3 +156,30 @@ There is no Revenge for iOS (Android only). The only lineage path on iOS is **Ke
 - Desktop Questify port: ~/workspace/questify-port/questify-universal (`utils/completion.ts`, `utils/fetching.ts`, `utils/questStore.ts`, `native.ts`, `types/quest.ts`); upstream: https://github.com/Equicord/Equicord/tree/main/src/equicordplugins/questify
 - Working Kettu plugin precedent: https://github.com/Hetart234/orb-quest-plugin
 - Lineage status cross-check: https://github.com/Discord-Client-Encyclopedia-Management/Discord3rdparties
+
+---
+
+## v1.1.0 additions
+
+Added 2026-12-08, in `questify-mobile-v1.1.0/` (a copy of the 1.0.0 tree; the 1.0.0 folder is untouched). Version bumped to 1.1.0 in `manifest.json` and `package.json` (minor feature bump). No quest behaviour, endpoint, or existing settings key changed; one new settings key, `debugMode`, default off.
+
+### Debug mode (`debugMode`, default off)
+
+- New `debug()` logger in `src/api.ts`, gated by the setting. The gate is a module flag pushed in by `settings.ts` (`setDebugEnabled`, called on every settings read and write), because `settings.ts` imports `api.ts` and the reverse import would be circular. While off, `debug()` is a complete no-op; info/warn/error behaviour is unchanged.
+- Call sites: engine scan summaries (quest count, all automation flags), per quest skip reasons (expired, in backoff with remaining seconds, already claimed, no phone-completable task), a quest already running, enroll attempts and results, claim results, per report video progress (reported seconds, target, ok), per beat heartbeat results (status, credited progress, completed), every REST POST result (`POST <url> -> HTTP <status>`), quest fetch source and count (QuestStore vs each REST URL), executable path lookups, successful defensive module finds, and every step of the update check.
+- Ring buffer: the last 200 log entries (all levels, debug included while on) are kept in memory in `api.ts`, formatted `HH:MM:SS LEVEL message`. In memory only: it dies with the plugin and is never persisted.
+- Diagnostics section (settings page, only rendered while debug mode is on): plugin version and name, tracked quest count from the most recent scan or listing (`getTrackedQuestCount()` in `engine.ts`), a one line settings summary, a refresh row (the buffer is not reactive, so the section re-reads on demand), the last 50 log lines as a text block in the scrolling settings page, and a "Copy diagnostics" row that copies version, counters, settings summary and those 50 lines. The copy row is hidden when the client does not expose a Clipboard module (`findByProps("setString")`, probed quietly); a failed copy reports by toast instead of throwing.
+
+### Update check
+
+- New `src/updates.ts`: `PLUGIN_VERSION = "1.1.0"` constant, `REMOTE_MANIFEST_URL` pointing at this plugin's own distributed manifest, `https://raw.githubusercontent.com/Talya1412/completeDiscordQuest/main/kornolquest-mobile/dist/manifest.json`, and `checkForUpdates()`, which never throws.
+- Manual: a "Check for updates" row in a new Updates settings section fetches the remote manifest, compares versions numerically, and shows the outcome in place: up to date, or the newer version with the instruction to re-add or refresh the plugin in the client's plugin manager (updating is the client's job; a plugin cannot update itself). Every failure (no `fetch` in the client build, network down, non-200, bad JSON, missing version field) collapses to one friendly message: "Couldn't check for updates. Check your connection and try again."
+- Automatic: exactly one silent check at plugin start (`index.ts` onLoad). Its result goes to the log and, in detail, to the debug log; the user is toasted only when a newer version exists, and at most once per start (module flag). No background or periodic checks: Vendetta-lineage clients already re-fetch plugin URLs and compare manifest hashes in their plugin managers, so a plugin-side poller would only duplicate that.
+- Hash comparison limit, stated plainly: the check compares VERSIONS, not bundle hashes. The `hash` in `dist/manifest.json` is a sha256 of the built bundle computed at build time, so a running bundle cannot know its own hash (it would have to contain a hash of itself). The remote hash is fetched and written to the debug log; it is the value the client itself compares when the user refreshes the plugin.
+
+### Verification for 1.1.0
+
+- `npm run check` (tsc --noEmit): exit 0, no errors.
+- `npm run build`: success; `dist/manifest.json` shows name "KornolQuest Mobile", version "1.1.0", authors only Talya, with a fresh bundle hash.
+- `dist/index.js` contains the version constant, the remote manifest URL, the debug channel and the diagnostics UI strings, and evaluates headlessly under stub `vendetta.*` globals.
+- Still unverified, same as 1.0.0: everything that needs a real device. Whether debug lines appear in the client's log viewer, whether the settings diagnostics section renders as expected on Revenge/Kettu form components, whether a Clipboard module is actually findable on current builds (the copy row hides itself if not), whether the remote manifest fetch succeeds from inside the app, and the once-per-start toast. The update check also only becomes meaningful once the 1.1.0 `dist/` is what the repo's `main` branch serves at the checked URL.

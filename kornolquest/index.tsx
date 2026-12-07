@@ -34,6 +34,7 @@ import { canAutoCompleteQuest, getActiveAutoCompletes, getQuestAutoCompleteProgr
 import { canOpenDevToolsWindow, fetchAndDispatchQuests, openDevToolsWindow, snakeToCamel } from "./utils/fetching";
 import { hasQuestOptimisticProgress, normalizeQuestName } from "./utils/filtering";
 import { notifyQuestCompletion, QL } from "./utils/logging";
+import { startUpdateChecker, stopUpdateChecker } from "./utils/updater";
 import { getQuestEmbedProgress, getQuestPanelOverride, getQuestPanelPercentComplete, shouldForceQuestPanelVisible, shouldRestoreExpiredQuest } from "./utils/questState";
 import { appendHiddenQuestStatuses, getLastSortChoice, getQuestClaimDeadlineText, getQuestFilterMenuProps, getQuestTileClasses, getQuestTileStyle, kornolquestFilterGroup, resolveFilterChoices, setLastFilterChoices, setLastSortChoice, shouldPreloadQuestAssets, sortQuests, useQuestHomeVisibility } from "./utils/questTiles";
 import { QUEST_PAGE } from "./utils/ui";
@@ -799,6 +800,7 @@ export default definePlugin({
         }
 
         initializeRestartTracking(settings);
+        startUpdateChecker();
 
         if (enabledOnStartup) {
             addServerListElement(ServerListRenderPosition.Above, this.renderKornolQuestButton);
@@ -826,6 +828,7 @@ export default definePlugin({
         const userId = activeAccountUserId ?? getCurrentUserId();
 
         disposeRestartTracking();
+        stopUpdateChecker();
         removeServerListElement(ServerListRenderPosition.Above, this.renderKornolQuestButton);
         stopPerAccountTasks("PLUGIN_STOP", pluginEnabled);
 

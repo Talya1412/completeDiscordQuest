@@ -1,0 +1,486 @@
+/* Settings */
+
+/* V3 UI: one spacing scale for the whole settings page.
+   Card padding 16px, sections 20px apart, controls 10px apart,
+   section titles 15px semibold, helper text 13px muted. */
+
+.vc-plugins-settings:has(> .kornolquest-settings-search) {
+    reading-flow: flex-visual;
+}
+
+.kornolquest-settings-search {
+    order: -1;
+    margin-top: 5px;
+}
+
+.kornolquest-settings-search-empty {
+    margin-top: 12px;
+    color: var(--text-muted);
+}
+
+.kornolquest-setting {
+    border-radius: 8px;
+    border-left: 3px solid var(--text-strong);
+    padding: 16px;
+    margin-bottom: 12px;
+    user-select: text;
+}
+
+.kornolquest-settings-divider-small {
+    margin: 10px 0;
+}
+
+.kornolquest-settings-divider-medium {
+    margin: 15px 0;
+}
+
+.kornolquest-settings-divider-large {
+    margin: 20px 0;
+}
+
+.kornolquest-dimmed-settings-item {
+    filter: brightness(0.5);
+}
+
+.kornolquest-setting-header {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.kornolquest-setting-subheader {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.kornolquest-setting-paragraph {
+    font-size: 14px;
+    font-weight: 400;
+    margin: 4px 0;
+    line-height: 1.4;
+}
+
+.kornolquest-setting-description {
+    font-size: 14px;
+    margin-bottom: 8px;
+    line-height: 1.4;
+}
+
+.kornolquest-setting-description-multi-paragraph {
+    line-height: normal;
+}
+
+/* V3 UI: sections, hints, status summary, danger zone */
+
+.kornolquest-settings-section {
+    margin-top: 20px;
+}
+
+.kornolquest-settings-section-title {
+    margin-bottom: 2px;
+}
+
+.kornolquest-setting-hint {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.4;
+    margin: 0 0 10px;
+}
+
+.kornolquest-settings-status-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 4px;
+}
+
+.kornolquest-settings-status-chip {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background-color: var(--background-modifier-accent);
+    color: var(--text-normal);
+}
+
+.kornolquest-settings-status-chip-positive {
+    background-color: color-mix(in srgb, var(--status-positive) 18%, transparent);
+}
+
+.kornolquest-settings-status-chip-danger {
+    background-color: color-mix(in srgb, var(--status-danger) 18%, transparent);
+}
+
+.kornolquest-settings-danger-zone {
+    margin-top: 24px;
+    padding: 14px 16px 16px;
+    border: 1px solid color-mix(in srgb, var(--status-danger) 45%, transparent);
+    border-left: 3px solid var(--status-danger);
+    border-radius: 8px;
+    background-color: color-mix(in srgb, var(--status-danger) 6%, transparent);
+}
+
+.kornolquest-settings-danger-title {
+    color: var(--status-danger);
+    margin-bottom: 6px;
+}
+
+.kornolquest-settings-danger-zone .kornolquest-settings-section {
+    margin-top: 16px;
+}
+
+.kornolquest-settings-danger-zone .kornolquest-setting-hint {
+    margin-bottom: 12px;
+}
+
+[class*="clickTrapContainer"] > div > .kornolquest-settings-tooltip {
+    margin-right: 4px;
+}
+
+.kornolquest-settings-tooltip-content {
+    text-align: justify;
+    white-space: pre-line;
+}
+
+.kornolquest-setting-switch {
+    margin-bottom: 10px;
+}
+
+.kornolquest-setting-switch [class*="container_"] [class*="labelContainer_"] label {
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.kornolquest-setting-subtle-switch [class*="container_"] [class*="labelContainer_"] label,
+.kornolquest-setting-switch [class*="container_"] [class*="labelContainer_"] div {
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.kornolquest-notice-card {
+    margin: 12px 0;
+    padding: 12px;
+    border-radius: 8px;
+    line-height: normal;
+}
+
+.kornolquest-notice-card-red {
+    border-left: 3px solid var(--status-danger);
+    background-color: color-mix(in srgb, var(--status-danger) 12%, transparent);
+}
+
+.kornolquest-notice-card-blue {
+    border-left: 3px solid var(--background-brand);
+    background-color: color-mix(in srgb, var(--background-brand) 12%, transparent);
+}
+
+.kornolquest-notice-card-solo {
+    margin: 12px 0 0;
+}
+
+.kornolquest-settings-button > button[data-mana-component="button"] {
+    border-radius: 6px;
+}
+
+.kornolquest-settings-button > button[data-mana-component="button"] span {
+    font-size: 14px;
+}
+
+.kornolquest-setting [data-floating-ui-focusable][class*="selectDropdown"],
+.kornolquest-setting [data-mana-component="select-input-field"] > [class*="selectField"],
+.kornolquest-setting [data-mana-component="select-input-field"] [class*="tagList"] > div {
+    border-radius: 6px;
+}
+
+.kornolquest-inline-volume-slider {
+    margin-top: 0;
+}
+
+.kornolquest-sound-preview-button {
+    color: var(--interactive-normal);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+
+.kornolquest-sound-preview-button:hover,
+.kornolquest-sound-preview-button.kornolquest-playing-audio {
+    background: var(--background-modifier-hover);
+}
+
+.kornolquest-sound-preview-button:hover {
+    color: var(--interactive-active);
+}
+
+.kornolquest-sound-preview-button.kornolquest-playing-audio {
+    color: var(--red-500);
+}
+
+.kornolquest-sound-preview-button:disabled {
+    cursor: default;
+}
+
+.kornolquest-sound-select [class*="selectedIcon"] {
+    display: none;
+}
+
+.kornolquest-settings-text-input-control {
+    margin-top: 4px;
+}
+
+.kornolquest-no-top-margin,
+.kornolquest-margin-top-0 {
+    margin-top: 0;
+}
+
+.kornolquest-margin-top-1 {
+    margin-top: 1px;
+}
+
+.kornolquest-margin-top-2 {
+    margin-top: 2px;
+}
+
+.kornolquest-margin-top-3 {
+    margin-top: 3px;
+}
+
+.kornolquest-margin-top-4 {
+    margin-top: 4px;
+}
+
+.kornolquest-margin-top-5 {
+    margin-top: 5px;
+}
+
+.kornolquest-margin-top-6 {
+    margin-top: 6px;
+}
+
+.kornolquest-margin-top-7 {
+    margin-top: 7px;
+}
+
+.kornolquest-margin-top-8 {
+    margin-top: 8px;
+}
+
+.kornolquest-margin-top-9 {
+    margin-top: 9px;
+}
+
+.kornolquest-margin-top-10 {
+    margin-top: 10px;
+}
+
+.kornolquest-margin-top-11 {
+    margin-top: 11px;
+}
+
+.kornolquest-margin-top-12 {
+    margin-top: 12px;
+}
+
+.kornolquest-margin-top-13 {
+    margin-top: 13px;
+}
+
+.kornolquest-margin-top-14 {
+    margin-top: 14px;
+}
+
+.kornolquest-margin-top-15 {
+    margin-top: 15px;
+}
+
+.kornolquest-no-bottom-margin,
+.kornolquest-margin-bottom-0 {
+    margin-bottom: 0;
+}
+
+.kornolquest-margin-bottom-1 {
+    margin-bottom: 1px;
+}
+
+.kornolquest-margin-bottom-2 {
+    margin-bottom: 2px;
+}
+
+.kornolquest-margin-bottom-3 {
+    margin-bottom: 3px;
+}
+
+.kornolquest-margin-bottom-4 {
+    margin-bottom: 4px;
+}
+
+.kornolquest-margin-bottom-5 {
+    margin-bottom: 5px;
+}
+
+.kornolquest-margin-bottom-6 {
+    margin-bottom: 6px;
+}
+
+.kornolquest-margin-bottom-7 {
+    margin-bottom: 7px;
+}
+
+.kornolquest-margin-bottom-8 {
+    margin-bottom: 8px;
+}
+
+.kornolquest-margin-bottom-9 {
+    margin-bottom: 9px;
+}
+
+.kornolquest-margin-bottom-10 {
+    margin-bottom: 10px;
+}
+
+.kornolquest-margin-bottom-11 {
+    margin-bottom: 11px;
+}
+
+.kornolquest-margin-bottom-12 {
+    margin-bottom: 12px;
+}
+
+.kornolquest-margin-bottom-13 {
+    margin-bottom: 13px;
+}
+
+.kornolquest-margin-bottom-14 {
+    margin-bottom: 14px;
+}
+
+.kornolquest-margin-bottom-15 {
+    margin-bottom: 15px;
+}
+
+.kornolquest-settings-row {
+    margin-top: 4px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.kornolquest-settings-row-item {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.kornolquest-settings-row-item-content {
+    flex: 0 0 auto;
+}
+
+.kornolquest-settings-slider-control-container {
+    margin: 4px 0 0;
+    background-color: var(--input-background-default, var(--input-background));
+    padding: 0 12px 0 4px;
+    border-radius: 6px;
+    border: 1px solid var(--border-normal);
+    min-height: 40px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+}
+
+.kornolquest-settings-slider-control {
+    margin: 0 4px;
+    width: 100%;
+}
+
+.kornolquest-sound-select-row-item {
+    flex: 0 1 67%;
+}
+
+.kornolquest-volume-slider-row-item {
+    flex: 0 1 33%;
+}
+
+/* Quest Tiles */
+
+.kornolquest-quest-tile-gradient-row-item {
+    flex: 0 1 42%;
+}
+
+.kornolquest-quest-tile-preload-row-item {
+    flex: 0 1 58%;
+}
+
+.kornolquest-quest-tile-color-row {
+    align-items: stretch;
+}
+
+.kornolquest-quest-tile-color-row-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.kornolquest-settings-color-picker.kornolquest-quest-tile-color-picker {
+    display: flex;
+    height: 38px;
+    min-height: 38px;
+    min-width: 0;
+    margin-top: 5px;
+}
+
+.kornolquest-settings-color-picker.kornolquest-quest-tile-color-picker > [class*="colorSwatch"] {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-height: 38px;
+}
+
+.kornolquest-settings-color-picker.kornolquest-quest-tile-color-picker [class*="swatch"],
+.kornolquest-settings-color-picker.kornolquest-quest-tile-color-picker [class*="Swatch"] {
+    width: 100%;
+    height: 100%;
+    min-height: 38px;
+    border-radius: 6px;
+}
+
+.kornolquest-settings-color-picker.kornolquest-disabled-color-picker {
+    filter: brightness(0.5);
+    pointer-events: none;
+}
+
+.kornolquest-quest-tile-color-button {
+    margin-top: 6px;
+}
+
+/* Quest Button Settings */
+
+.kornolquest-settings-color-picker.kornolquest-quest-button-color-picker {
+    display: flex;
+    height: 38px;
+    min-height: 38px;
+    min-width: 0;
+    margin-top: 5px;
+}
+
+.kornolquest-settings-color-picker.kornolquest-quest-button-color-picker > [class*="colorSwatch"] {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-height: 38px;
+}
+
+.kornolquest-settings-color-picker.kornolquest-quest-button-color-picker [class*="swatch"],
+.kornolquest-settings-color-picker.kornolquest-quest-button-color-picker [class*="Swatch"] {
+    width: 100%;
+    height: 100%;
+    min-height: 38px;
+    border-radius: 6px;
+}

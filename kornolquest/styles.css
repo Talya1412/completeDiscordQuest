@@ -1,0 +1,195 @@
+/* Miscellaneous */
+
+/* Fix to overwrite bad CSS in callTimer/alignedChatInputFix.css */
+[class*="panels"] [class*="questProgressWrapper"] [class*="outer"] > [class*="inner"] {
+    height: 100% !important;
+}
+
+/* Fix to overwrite bad CSS in callTimer/alignedChatInputFix.css */
+[class*="panels"] [class*="questProgressWrapper"] > div {
+    opacity: 1 !important;
+}
+
+/* Fix oversized confetti blocking Quest buttons. */
+[class*="rewardDescriptionContainer"] [class*="progressWrapper"] > [class*="confetti"] {
+    pointer-events: none;
+}
+
+/* Fix KornolQuest button text clipping. */
+.kornolquest-quest-item-restyle button [class*="buttonChildren"],
+.kornolquest-quest-item-restyle button span {
+    overflow: visible;
+}
+
+/* Prevent shifting in the progress subtitle. */
+[class*="questProgressHint_"] {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Notices */
+
+.kornolquest-startup-notice-body {
+    line-height: normal;
+}
+
+/* Quest tile preview */
+
+/* V3 UI: frame the settings preview so it reads as a preview, not content. */
+.kornolquest-dummy-quest-preview {
+    cursor: default;
+    margin-top: 12px;
+    user-select: none;
+    border: 1px solid var(--border-normal);
+    border-radius: 8px;
+    padding: 8px;
+}
+
+.kornolquest-dummy-quest {
+    margin-top: 8px;
+}
+
+/* Background of Quest tile. */
+.kornolquest-quest-item-restyle > :where(div) {
+    background-color: var(--kornolquest-color) !important;
+}
+
+/* Normal button text + SVG button text color. */
+.kornolquest-quest-item-restyle > :nth-child(2) button > *,
+.kornolquest-quest-item-restyle > :nth-child(2) button > * > * > span {
+    color: var(--kornolquest-quest-name);
+}
+
+/* Watch again button SVG color. */
+.kornolquest-quest-item-restyle > :nth-child(2) button > div > div > svg path {
+    fill: var(--kornolquest-quest-name);
+}
+
+/* Allows glowing reward previews which aren't confined to their own square video frame to overflow. */
+.kornolquest-quest-item-restyle > div > div[class*="rewardDescriptionContainer"] {
+    overflow: visible;
+}
+
+/* Quest name color. */
+.kornolquest-quest-item-restyle
+    > div
+    > div[class*="rewardDescriptionContainer"]
+    > div[class*="textContainer"]
+    > [class*="questName_"] {
+    color: var(--kornolquest-quest-name) !important;
+}
+
+/* Reward title + Orbs reward title text color. */
+.kornolquest-quest-item-restyle
+    > div
+    > div[class*="rewardDescriptionContainer"]
+    > div[class*="textContainer"]
+    [class*="header_"] {
+    color: var(--kornolquest-reward-title) !important;
+}
+
+/* Quest description text color. */
+.kornolquest-quest-item-restyle
+    > div
+    > div[class*="rewardDescriptionContainer"]
+    > div[class*="textContainer"]
+    > div[class*="description_"] {
+    color: var(--kornolquest-reward-description) !important;
+}
+
+.kornolquest-quest-item-restyle [class*="placeholderElement"] {
+    background-color: transparent;
+}
+
+/* Sponsor label and expiration text color. */
+.kornolquest-quest-item-restyle :is([class*="promotedByCopy_"], [class*="expirationCopy_"]) {
+    color: var(--kornolquest-reward-description) !important;
+}
+
+.kornolquest-quest-item-contrast-logo
+    > div[class*="container"]
+    > div[class*="positionContentOverBackground"]
+    > div[class*="contents"]
+    > div[class*="partnerBranding"]
+    > img {
+    filter: drop-shadow(0 0 10px rgb(0 0 0 / 80%));
+}
+
+.kornolquest-quest-item-intense-gradient > :nth-child(1) [class*="overlay"] {
+    background: linear-gradient(
+        to top,
+        var(--kornolquest-color) 0,
+        hsl(from var(--kornolquest-color) h s l / 100%) 20.5%,
+        hsl(from var(--kornolquest-color) h s l / 99.5%) 23.33%,
+        hsl(from var(--kornolquest-color) h s l / 98%) 26.66%,
+        hsl(from var(--kornolquest-color) h s l / 97%) 30%,
+        hsl(from var(--kornolquest-color) h s l / 90%) 40%,
+        hsl(from var(--kornolquest-color) h s l / 77%) 50%,
+        hsl(from var(--kornolquest-color) h s l / 0%) 100%
+    );
+}
+
+.kornolquest-quest-item-default-gradient > :nth-child(1) [class*="overlay"] {
+    background: linear-gradient(
+        to top,
+        var(--kornolquest-color) 0,
+        hsl(from var(--kornolquest-color) h s l / 95%) 20.31%,
+        hsl(from var(--kornolquest-color) h s l / 0%) 100%
+    );
+}
+
+.kornolquest-quest-item-black-gradient > :nth-child(1) [class*="overlay"] {
+    background: linear-gradient(
+        to top,
+        hsl(0deg 0% 0% / 80%) 10%,
+        hsl(0deg 0% 0% / 65%) 20%,
+        hsl(0deg 0% 0% / 50%) 50%,
+        hsl(0deg 0% 0% / 10%) 75%,
+        hsl(0deg 0% 0% / 0%) 90%
+    );
+}
+
+.kornolquest-quest-item-hide-gradient > :nth-child(1) [class*="overlay"] {
+    display: none;
+}
+
+.kornolquest-quest-item-restyle > :nth-child(2) [class*="textOverflowBlur"] {
+    background: linear-gradient(transparent 50%, var(--kornolquest-color) 100%);
+    filter: brightness(0.9);
+}
+
+.kornolquest-quest-item-restyle > :nth-child(2) > div button {
+    background-color: var(--kornolquest-button-normal) !important;
+}
+
+.kornolquest-quest-item-restyle > :nth-child(2) > div button:not([disabled]):hover {
+    background-color: var(--kornolquest-button-hover) !important;
+    transition: background-color 0.2s ease-in-out;
+}
+
+.kornolquest-quest-item-restyle > :nth-child(1) [class*="container"] {
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+}
+
+.kornolquest-quest-item-restyle > :nth-child(2) [class*="container"] {
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
+div[id^="quest-tile-"] div[class^="confetti__"] {
+    pointer-events: none;
+}
+
+/* Quest Button */
+
+#kornolquest-dummy-quest-button {
+    margin-right: -12px;
+    margin-left: 5px;
+    border-left: 5px solid var(--text-strong);
+    border-radius: 4px;
+}
+
+/* PORT: rule from Equicord src/components/ServerListItem.css, for the vendored serverListItem component. */
+.vc-server-list-item[data-nudge-on-click="false"] [class*="listItemWrapper_"]:active {
+    transform: none;
+}

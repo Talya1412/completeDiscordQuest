@@ -74,6 +74,13 @@ export interface QuestifySettings {
     experimentalHeartbeats: boolean;
     /** Engine scan interval, seconds. */
     pollIntervalSeconds: number;
+    /**
+     * Debug mode (added in 1.1.0): verbose debug logging from the engine
+     * and the quest protocol layer, plus a diagnostics section on the
+     * settings page (version, counts, recent log lines, copy button).
+     * Off by default; the extra logging is the only effect.
+     */
+    debugMode: boolean;
 }
 
 export const defaultSettings: QuestifySettings = {
@@ -83,4 +90,5 @@ export const defaultSettings: QuestifySettings = {
     speedMode: "balanced",
     experimentalHeartbeats: false,
     pollIntervalSeconds: 60,
+    debugMode: false,
 };

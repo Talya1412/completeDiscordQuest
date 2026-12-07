@@ -33,7 +33,7 @@
 // list, /quests/{id}/claim-reward for claiming, matching the desktop
 // client's QuestActions) and falls back to the older aliases on a 404.
 
-import { getQuestStore, getRest, log } from "./api";
+import { debug, getQuestStore, getRest, log } from "./api";
 import { Quest, QuestTask, QuestUserStatus } from "./types";
 
 function asMapValues(input: any): any[] {
@@ -143,7 +143,9 @@ async function restGetQuests(url: string): Promise<Quest[] | null> {
         const body = response?.body;
         const list = body?.quests ?? (Array.isArray(body) ? body : null);
         if (!Array.isArray(list)) return null;
-        return list.map(normalizeQuest).filter((q): q is Quest => q !== null);
+        const quests = list.map(normalizeQuest).filter((q): q is Quest => q !== null);
+        debug(`fetchQuests: ${quests.length} quests from GET ${url}`);
+        return quests;
     } catch (error) {
         log.warn(`GET ${url} failed`, error);
         return null;
@@ -158,7 +160,10 @@ async function restGetQuests(url: string): Promise<Quest[] | null> {
  */
 export async function fetchQuests(): Promise<Quest[]> {
     const fromStore = questsFromStore();
-    if (fromStore) return fromStore;
+    if (fromStore) {
+        debug(`fetchQuests: ${fromStore.length} quests from the QuestStore`);
+        return fromStore;
+    }
 
     for (const url of ["/quests/@me", "/quests/user"]) {
         const quests = await restGetQuests(url);
@@ -173,7 +178,9 @@ async function restPost(url: string, body?: any): Promise<{ ok: boolean; status:
     if (!rest) return { ok: false, status: 0, body: null };
     try {
         const response = await rest.post({ url, body, retries: 1 });
-        return { ok: !!response?.ok, status: response?.status ?? 0, body: response?.body ?? null };
+        const result = { ok: !!response?.ok, status: response?.status ?? 0, body: response?.body ?? null };
+        debug(`POST ${url} -> HTTP ${result.status}, ok=${result.ok}`);
+        return result;
     } catch (error) {
         log.warn(`POST ${url} threw`, error);
         return { ok: false, status: 0, body: null };
@@ -202,6 +209,7 @@ export async function enrollQuest(questId: string): Promise<boolean> {
         metadata_sealed: null,
         traffic_metadata_sealed: null,
     });
+    debug(`enroll ${questId}: HTTP ${result.status}, ok=${result.ok}`);
     if (!result.ok) log.warn(`Enroll failed for quest ${questId}`, result.status, result.body);
     return result.ok;
 }
@@ -215,6 +223,7 @@ export async function enrollQuest(questId: string): Promise<boolean> {
  */
 export async function reportVideoProgress(questId: string, timestampSeconds: number): Promise<boolean> {
     const result = await restPost(`/quests/${questId}/video-progress`, { timestamp: Math.floor(timestampSeconds) });
+    debug(`video progress ${questId}: reported ${Math.floor(timestampSeconds)}s, HTTP ${result.status}, ok=${result.ok}`);
     if (!result.ok) log.warn(`Video progress failed for quest ${questId}`, result.status, result.body);
     return result.ok;
 }
@@ -248,6 +257,7 @@ export async function resolveExecutablePath(applicationId: string): Promise<stri
             const parts = names[0].split("/").filter(Boolean);
             path = parts.length >= 2 ? parts.slice(-2).join("/") : (app?.name ? `${String(app.name).toLowerCase()}/${parts[0]}` : null);
         }
+        debug(`executable lookup for application ${applicationId}: ${path ?? "no suitable Windows executable found"}`);
         if (executablePathCache.size >= 64) executablePathCache.delete(executablePathCache.keys().next().value);
         executablePathCache.set(applicationId, path);
     } catch (error) {
@@ -314,9 +324,11 @@ export async function sendHeartbeat(questId: string, applicationId: string, exec
  */
 export async function claimQuest(questId: string): Promise<boolean> {
     const primary = await restPost(`/quests/${questId}/claim-reward`, {});
+    debug(`claim ${questId} via claim-reward: HTTP ${primary.status}, ok=${primary.ok}`);
     if (primary.ok) return true;
     if (primary.status === 404) {
         const legacy = await restPost(`/quests/${questId}/claim`, {});
+        debug(`claim ${questId} via legacy claim: HTTP ${legacy.status}, ok=${legacy.ok}`);
         if (legacy.ok) return true;
         log.warn(`Claim failed for quest ${questId}`, legacy.status, legacy.body);
         return false;

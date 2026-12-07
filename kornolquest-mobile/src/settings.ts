@@ -11,13 +11,17 @@
 // stored blob from an older version can never produce undefined settings.
 
 import { storage } from "@vendetta/plugin";
-import { log } from "./api";
+import { log, setDebugEnabled } from "./api";
 import { defaultSettings, QuestifySettings, SpeedMode } from "./types";
 
 export function getSettings(): QuestifySettings {
     try {
         const stored: Partial<QuestifySettings> = (storage as any)?.questify ?? {};
-        return { ...defaultSettings, ...stored };
+        const merged = { ...defaultSettings, ...stored };
+        // Keep the logger's debug gate (api.ts) in sync without api.ts
+        // ever importing this file: the gate is a pushed flag, not a read.
+        setDebugEnabled(merged.debugMode);
+        return merged;
     } catch (error) {
         log.warn("Reading settings failed; using defaults.", error);
         return { ...defaultSettings };
@@ -31,6 +35,7 @@ export function updateSettings(patch: Partial<QuestifySettings>): QuestifySettin
     } catch (error) {
         log.error("Saving settings failed.", error);
     }
+    setDebugEnabled(next.debugMode);
     return next;
 }
 
